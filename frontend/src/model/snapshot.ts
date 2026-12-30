@@ -11,8 +11,13 @@ export interface Snapshot {
   domains: Map<DomainId, Domain>;
 }
 
+/** Where a snapshot file is served from: the site sits under a sub-path. */
+export function dataUrl(path: string): string {
+  return `${import.meta.env.BASE_URL}data/${path}`;
+}
+
 async function readJson<T>(path: string): Promise<T> {
-  const res = await fetch(`${import.meta.env.BASE_URL}data/${path}`);
+  const res = await fetch(dataUrl(path));
   if (!res.ok) throw new Error(`cannot read data/${path}: ${res.status}`);
   return (await res.json()) as T;
 }

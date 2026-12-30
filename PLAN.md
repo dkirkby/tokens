@@ -351,10 +351,14 @@ a link to the walkthrough.
   glow**, never a hue; negative values hatched, never a second hue.
 - $Q$ red, $K$ teal, $V$ amber are **not used here**, since those roles do not exist in
   this tool; reusing their hues for something else would break the shared palette.
-- New roles, to be validated pairwise in both themes in Stage 2 as `../attention` did:
-  **token boundaries** (ink rules, not a hue), **vocabulary groups** (a categorical
-  ramp, validated for color-vision deficiency, and never the only signal: every point
-  carries a label or a shape), and **one-hot cells** (ink).
+- **New roles, validated in Stage 2** as `../attention` did (`notes/stage2.md`):
+  **token boundaries** (ink rules, not a hue), **vocabulary groups** and **one-hot
+  cells** (ink). Groups are **two hues, not a ramp** — blue for the group being looked
+  at, orange for the one group it is compared with, X slate for the rest. A map of
+  tokens is an all-pairs case, and with Q, K and V reserved no larger set clears the
+  floors: four hues measured a normal-vision ΔE of 14.0 against a floor of 15, and
+  three a CVD ΔE of 3.6. Two measure 26.6 and 35.2, passing everything. Color is never
+  the only signal: every group mark carries its own label.
 - Every diagram has a keyboard path and ARIA labels.
 
 ---
@@ -424,8 +428,11 @@ Commits only when the user asks.
   The 200 ms and 8x8 handoff cuts reproduce `../attention`'s features to one float32
   ULP. A vocabulary is the domain's, built over the whole corpus, never the display
   sample's.
-- **Stage 2 — shell.** Tabs, domain strip, shared state and hash, themes, palette
-  validation, the token strip with its payload views and audio playback.
+- **Stage 2 — shell. Done.** Tabs, domain strip, shared state and hash, themes,
+  palette validation, the token strip with its payload views and audio playback
+  (`notes/stage2.md`). Groups became two hues rather than a ramp, for a measured
+  reason. The strip packs cut marks into as few non-overlapping rows as it can, so
+  overlapping k-mers argue for themselves.
 - **Stage 3 — Act 1.** Cut marks, tokenizer cards, the Merge button, the frame control,
   the trade-off plot, the round-trip check.
 - **Stage 4 — Act 2.** Ids, one-hot and its equidistance, the lookup, and the

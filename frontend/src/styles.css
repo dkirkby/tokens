@@ -1,0 +1,238 @@
+/* Theme tokens, as in ../attention and ../nnintro: defined once on :root and
+   redefined for dark mode, so a theme change repaints without a re-render. The
+   toggle sets data-theme, which wins over the system setting both ways.
+
+   Semantic colors (PLAN.md §6), validated with the dataviz palette validator,
+   all pairs, both themes, both surfaces; results in notes/stage2.md.
+
+   The surfaces and X slate are ../attention's, unchanged. Q red, K teal and V
+   amber are deliberately absent: those roles do not exist in this tool.
+   Groups use two hues and never more, because a map is an all-pairs case; in
+   light mode --group-b sits below 3:1 on the surface, so every group mark also
+   carries its own label (the relief rule). Selection is never a hue: it is the
+   neutral --glow. A token boundary is an ink rule, not a color. */
+:root {
+  color-scheme: light dark;
+  --surface: oklch(99% 0.004 250);
+  --surface-2: oklch(96% 0.006 250);
+  --surface-3: oklch(92% 0.008 250);
+  --ink: oklch(22% 0.02 250);
+  --ink-dim: oklch(47% 0.02 250);
+  --line: oklch(88% 0.01 250);
+  --x: #64748b;
+  --group-a: #257de0;
+  --group-b: #f47230;
+  --cut: oklch(47% 0.02 250);
+  --glow: oklch(22% 0.02 250);
+  --glow-soft: oklch(22% 0.02 250 / 0.28);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface: oklch(19% 0.012 250);
+    --surface-2: oklch(24% 0.014 250);
+    --surface-3: oklch(29% 0.016 250);
+    --ink: oklch(94% 0.01 250);
+    --ink-dim: oklch(72% 0.015 250);
+    --line: oklch(34% 0.015 250);
+    --x: #94a3b8;
+    --group-a: #338ced;
+    --group-b: #e76624;
+    --cut: oklch(72% 0.015 250);
+    --glow: #ffffff;
+    --glow-soft: rgb(255 255 255 / 0.35);
+  }
+}
+
+:root[data-theme="dark"] {
+  --surface: oklch(19% 0.012 250);
+  --surface-2: oklch(24% 0.014 250);
+  --surface-3: oklch(29% 0.016 250);
+  --ink: oklch(94% 0.01 250);
+  --ink-dim: oklch(72% 0.015 250);
+  --line: oklch(34% 0.015 250);
+  --x: #94a3b8;
+  --group-a: #338ced;
+  --group-b: #e76624;
+  --cut: oklch(72% 0.015 250);
+  --glow: #ffffff;
+  --glow-soft: rgb(255 255 255 / 0.35);
+}
+:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-theme="light"] { color-scheme: light; }
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 0 16px 32px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+main { max-width: 1320px; margin: 0 auto; }
+
+h1 { font-size: 1.3rem; margin: 0; }
+h2 { font-size: 1rem; margin: 0 0 10px; letter-spacing: 0.01em; }
+
+.subtitle, .summary, .question, .status, .strip-caption, .strip-arrow, .placeholder {
+  color: var(--ink-dim);
+  font-size: 0.85rem;
+}
+
+button {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 6px 11px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface-2);
+  color: var(--ink);
+  cursor: pointer;
+}
+button:hover:not(:disabled) { border-color: var(--ink-dim); }
+button[aria-pressed="true"], button[aria-selected="true"] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink) inset; }
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+a { color: inherit; }
+
+/* ---- header ------------------------------------------------------------ */
+
+.top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0 10px;
+  border-bottom: 1px solid var(--line);
+}
+.brand .subtitle { margin: 0; }
+.tabs { display: flex; gap: 6px; }
+.tab { padding: 7px 14px; }
+.top-tools { justify-self: end; display: flex; align-items: center; gap: 12px; }
+.guide-link { font-size: 0.85rem; color: var(--ink-dim); text-decoration: none; }
+.guide-link:hover { color: var(--ink); text-decoration: underline; }
+
+.domain-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.seg-group { display: flex; gap: 4px; }
+.example-stepper { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.step { padding: 3px 10px; }
+.example-label { min-width: 8.5em; text-align: center; }
+.summary { margin: 0; flex: 1 1 320px; }
+
+/* ---- acts and panels ---------------------------------------------------- */
+
+.act-head { padding: 14px 0 10px; }
+.act-head h2 { margin: 0 0 2px; font-size: 1.05rem; }
+.question { margin: 0; }
+
+.panels { display: grid; gap: 14px; align-items: start; }
+.panels-act1 { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); }
+.panels-act2, .panels-act3 { grid-template-columns: minmax(0, 1.2fr) repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1100px) {
+  .panels-act1, .panels-act2, .panels-act3 { grid-template-columns: minmax(0, 1fr); }
+}
+
+.panel {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  padding: 12px 14px 14px;
+  min-width: 0;
+}
+.panel-strip { background: var(--surface); }
+/* the strip measures itself against its panel, not the window, so a long
+   stream shrinks its characters to fit the column it is actually in */
+.panel-body { min-width: 0; container-type: inline-size; }
+.placeholder { margin: 0; font-style: italic; }
+
+.act-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.act-next p { margin: 0; color: var(--ink-dim); font-size: 0.9rem; flex: 1 1 420px; }
+.next-act { text-decoration: none; display: inline-block; }
+
+/* ---- the token strip ---------------------------------------------------- */
+
+.strip { display: flex; flex-direction: column; gap: 8px; }
+.token-view { min-height: 40px; }
+.strip-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.strip-arrow, .strip-caption { margin: 0; }
+
+/* Text and DNA: the characters, with the cut drawn beneath them. The cells
+   divide the panel's width, so a stream of any length fits without scrolling
+   and the marks stay under the characters they cut. */
+.tokens-seq {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+}
+.char-row { display: grid; grid-template-columns: repeat(var(--chars), minmax(0, 1fr)); }
+.ch { text-align: center; font-size: clamp(0.45rem, calc(135cqw / var(--chars)), 0.95rem); line-height: 1.6; }
+.span-rows { display: flex; flex-direction: column; gap: 2px; margin-top: 2px; }
+.span-row { position: relative; height: 9px; }
+.span-mark {
+  position: absolute;
+  left: calc(100% * var(--from) / var(--chars));
+  width: calc(100% * var(--len) / var(--chars));
+  top: 0;
+  height: 5px;
+  border: 1px solid var(--cut);
+  border-top: none;
+  border-radius: 0 0 3px 3px;
+}
+.span-mark.is-selected { background: var(--glow-soft); border-color: var(--glow); }
+
+/* audio */
+.tokens-audio { width: var(--wave-w); max-width: 100%; }
+.wave-strip { width: 100%; height: var(--wave-h); display: block; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; }
+.wave { stroke: var(--x); stroke-width: 1; fill: none; }
+.frame-mark rect { fill: transparent; }
+.frame-mark line { stroke: var(--cut); stroke-width: 1; stroke-dasharray: 3 3; }
+.frame-mark.is-selected rect { fill: var(--glow-soft); }
+.frame-mark.is-selected line { stroke: var(--glow); stroke-dasharray: none; }
+.playhead { stroke: var(--ink); stroke-width: 1.5; }
+.play { white-space: nowrap; }
+
+/* image */
+.tokens-image { position: relative; width: var(--field); height: var(--field); }
+.field { width: 100%; height: 100%; image-rendering: pixelated; border-radius: 8px; display: block; }
+.patch-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  grid-template-rows: repeat(var(--rows), 1fr);
+}
+.patch-mark { border: 1px solid var(--cut); opacity: 0.55; }
+.patch-mark.is-selected { border: 2px solid var(--glow); opacity: 1; box-shadow: 0 0 0 2px var(--glow-soft) inset; }
+
+/* the pieces the cut produces */
+.piece-row { display: flex; flex-wrap: wrap; gap: 3px; }
+.piece {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 0.8rem;
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: var(--surface-3);
+  white-space: pre;
+}
+.piece-row-wide .piece { font-size: 0.85rem; padding: 4px 9px; }
+.piece[aria-selected="true"] { border-color: var(--glow); box-shadow: 0 0 0 2px var(--glow-soft); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
