@@ -433,8 +433,12 @@ Commits only when the user asks.
   (`notes/stage2.md`). Groups became two hues rather than a ramp, for a measured
   reason. The strip packs cut marks into as few non-overlapping rows as it can, so
   overlapping k-mers argue for themselves.
-- **Stage 3 — Act 1.** Cut marks, tokenizer cards, the Merge button, the frame control,
-  the trade-off plot, the round-trip check.
+- **Stage 3 — Act 1. Done.** Cut marks, tokenizer cards, the Merge button, the frame
+  control, the trade-off plot, the round-trip check (`notes/stage3.md`). The plot's
+  BPE point walks a curve the pipeline measures over the corpus, so the character cut
+  and the word cut are its two ends rather than separate ideas; for continuous
+  domains the cost axis is what a token *covers*, since every audio frame becomes the
+  same eight descriptors however long it is.
 - **Stage 4 — Act 2.** Ids, one-hot and its equidistance, the lookup, and the
   features-to-projection variant for the continuous domains.
 - **Stage 5 — Act 3.** The editable table with provenance and Step, the map, neighbours

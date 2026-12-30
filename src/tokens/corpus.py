@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from collections import Counter
 from functools import lru_cache
 from pathlib import Path
 
@@ -239,3 +240,45 @@ def _cached(name: str, build):
     tmp.write_text(json.dumps(value))
     tmp.replace(path)
     return value
+
+
+# ---- what each merge count costs ---------------------------------------------
+
+
+def bpe_curve(domain: str) -> list[dict]:
+    """Vocabulary size and sequence length after each merge, over the corpus.
+
+    Act 1's Merge button walks this curve, so the two numbers it shows have to
+    be the domain's, not the six display streams'. Computed over unique chunks
+    with counts — 98 words for text, 400 sequences for DNA — so every merge
+    count is cheap even though the corpus is not.
+
+    `tokens` is the mean pieces per stream; `vocab` counts the pieces that
+    actually occur, which is why it falls again once a piece is always merged
+    into something longer.
+    """
+    if domain == "text":
+        streams, _ = text_corpus()
+        chunks = [w for s in streams for w in cuts.text_words_of(s)]
+        per_stream = len(chunks) / len(streams)
+        merges = text_merges()
+    else:
+        streams, _ = dna_corpus()
+        chunks = list(streams)
+        per_stream = 1.0
+        merges = dna_merges()
+
+    counts = Counter(chunks)
+    pieces = {c: tuple(c) for c in counts}
+    out: list[dict] = []
+
+    def point(k: int) -> dict:
+        vocab = {p for piece in pieces.values() for p in piece}
+        total = sum(counts[c] * len(p) for c, p in pieces.items())
+        return {"k": k, "vocab": len(vocab), "tokens": round(total / len(chunks) * per_stream, 4)}
+
+    out.append(point(0))
+    for k, merge in enumerate(merges, start=1):
+        pieces = {c: bpe._apply_one(p, merge) for c, p in pieces.items()}
+        out.append(point(k))
+    return out

@@ -13,6 +13,11 @@ export function tokenNoun(dom: Domain, cut: string): string {
   return cut === "chars" ? "character" : cut === "words" ? "word" : "piece";
 }
 
+/** More than one of them. Only "patch" needs more than an s. */
+export function plural(noun: string): string {
+  return /(ch|sh|s|x|z)$/.test(noun) ? `${noun}es` : `${noun}s`;
+}
+
 /** The text drawn on the token itself: what the piece actually is. A leading
  *  space is shown as a visible marker, because in text it is part of the token. */
 export function tokenLabel(dom: Domain, cut: string, stream: number, j: number): string {

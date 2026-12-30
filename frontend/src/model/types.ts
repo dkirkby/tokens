@@ -39,6 +39,7 @@ export interface VocabTokenization {
   vocab: string[];
   vocab_size: number;
   partition: boolean; // false for overlapping k-mers: lossless, but not a cut
+  corpus_tokens: number; // mean pieces per stream over the whole corpus, not the six shown
   same_as?: string; // BPE merged to exhaustion *is* the word tokenization
   streams: { ids: number[]; starts: number[] }[];
   groups?: Record<string, Groups>;
@@ -75,6 +76,9 @@ export interface Domain {
   alphabet?: string[];
   merges?: [string, string][];
   merges_to_words?: number;
+  /** Vocabulary size and mean sequence length after each merge, over the
+   *  corpus: the curve Act 1's Merge button walks along. */
+  bpe_curve?: { k: number; vocab: number; tokens: number }[];
   genetic_code?: { codons: string[]; amino_acid: string; names: string[] };
   learning_rates?: number[];
   image_size?: number;

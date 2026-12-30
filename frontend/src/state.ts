@@ -28,6 +28,12 @@ export interface State {
   stream: number; // index into the domain's display streams
   cut: string; // a tokenization's name, within this domain
   token: number | null; // null: the first token
+  /** How many BPE merges are applied, when a BPE cut is showing. Not in the
+   *  hash — it is a thing you do, not a place you are, as ../attention keeps
+   *  its drag out of the hash — but it lives here because the shell, the strip
+   *  and Act 1 all read it and must agree. null means the domain's halfway
+   *  default, which is the stop the snapshot's tables were trained at. */
+  merges: number | null;
 }
 
 /** Where each domain opens: the cut a student already half-believes in — words
@@ -41,7 +47,7 @@ export const OPENING_CUT: Record<DomainId, string> = {
 };
 
 // Text first: everyone arrives believing they know what a token of text is.
-export const DEFAULT_STATE: State = { act: 1, domain: "text", stream: 0, cut: OPENING_CUT.text, token: null };
+export const DEFAULT_STATE: State = { act: 1, domain: "text", stream: 0, cut: OPENING_CUT.text, token: null, merges: null };
 
 /** What the hash may name, taken from the snapshot at startup. */
 export interface Bounds {
@@ -92,11 +98,15 @@ export function reduce(s: State, patch: Partial<State>): State {
   }
   const moved = next.domain !== s.domain || next.stream !== s.stream || next.cut !== s.cut;
   if (moved && patch.token === undefined) next.token = null;
+  // merge counts are not comparable across domains: 166 merges of text is not 166 of DNA
+  if (next.domain !== s.domain && patch.merges === undefined) next.merges = null;
   return next;
 }
 
 export function sameState(a: State, b: State): boolean {
-  return a.act === b.act && a.domain === b.domain && a.stream === b.stream && a.cut === b.cut && a.token === b.token;
+  return (
+    a.act === b.act && a.domain === b.domain && a.stream === b.stream && a.cut === b.cut && a.token === b.token && a.merges === b.merges
+  );
 }
 
 /** Why the state changed: views animate only on a deliberate click. */

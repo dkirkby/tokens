@@ -19,7 +19,7 @@ const FRAMES: Record<Act, Frame> = {
   1: {
     title: "Act 1 · Cutting the stream",
     question: "A stream is not a sequence until you cut it. Where do the pieces come from, and who decides?",
-    panels: [{ title: "The stream" }, { title: "Ways to cut it", stage: 3 }, { title: "What each cut costs", stage: 3 }],
+    panels: [{ title: "The stream" }, { title: "Ways to cut it" }, { title: "What each cut costs" }],
     next: { text: "Every one of these cuts rebuilds the stream exactly. But a piece is still a piece — how does it become numbers?", act: 2 },
   },
   2: {

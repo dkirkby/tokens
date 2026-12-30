@@ -2,11 +2,12 @@
 // (domain, stream, a one-line summary of what the current cut gives). It
 // renders the state and sets it; it knows nothing about what the Acts draw.
 
-import type { Domain } from "../model/types";
+import { isLive, mergeCount, mergedCut } from "../model/act1";
 import { isVocab, tokenization } from "../model/snapshot";
+import type { Domain } from "../model/types";
 import { ACTS, DOMAIN_IDS, type Act, type DomainId, type Store } from "../state";
 import { h } from "./dom";
-import { tokenNoun } from "./tokens/names";
+import { plural, tokenNoun } from "./tokens/names";
 
 export const ACT_TITLES: Record<Act, string> = {
   1: "1 · Cutting the stream",
@@ -67,15 +68,25 @@ function themeToggle(): HTMLButtonElement {
 
 /** What this domain, stream and cut currently are, in numbers that are read
  *  from the snapshot rather than written here. */
-export function summaryLine(dom: Domain, cut: string, stream: number): string {
-  const tok = tokenization(dom, cut);
-  const noun = tokenNoun(dom, cut);
-  if (isVocab(tok)) {
-    const n = tok.streams[stream].ids.length;
-    const kind = tok.partition ? "" : ", overlapping";
-    return `${dom.title}: ${dom.summary} · ${tok.title}: ${n} ${noun}s from a vocabulary of ${tok.vocab_size}${kind}`;
+export function summaryLine(dom: Domain, st: { act: number; cut: string; stream: number; merges: number | null }): string {
+  const tok = tokenization(dom, st.cut);
+  const noun = tokenNoun(dom, st.cut);
+  // The merge counter is Act 1's. Acts 2 and 3 read a vocabulary and a trained
+  // table, which exist only at the stop the snapshot ships, so there they show
+  // that stop however far Act 1's counter was wound.
+  if (st.act === 1 && isLive(dom, st.cut)) {
+    // the merge counter has moved: say what the stream is cut into now, and at
+    // how many merges, rather than repeat the stop the snapshot happens to ship
+    const at = mergeCount(dom, st.merges);
+    const n = mergedCut(dom, st.stream, at).n;
+    return `${dom.title}: ${dom.summary} · BPE after ${at} merges: ${n} pieces`;
   }
-  return `${dom.title}: ${dom.summary} · ${tok.title}: ${tok.n_tokens} ${noun}s, ${tok.n_features} numbers each, no vocabulary`;
+  if (isVocab(tok)) {
+    const n = tok.streams[st.stream].ids.length;
+    const kind = tok.partition ? "" : ", overlapping";
+    return `${dom.title}: ${dom.summary} · ${tok.title}: ${n} ${plural(noun)} from a vocabulary of ${tok.vocab_size}${kind}`;
+  }
+  return `${dom.title}: ${dom.summary} · ${tok.title}: ${tok.n_tokens} ${plural(noun)}, ${tok.n_features} numbers each, no vocabulary`;
 }
 
 // ---- shell ------------------------------------------------------------------
@@ -162,7 +173,7 @@ export function buildShell(store: Store, domains: Map<string, Domain>): Shell {
     domainButtons.forEach((b, i) => b.setAttribute("aria-pressed", String(DOMAIN_IDS[i] === st.domain)));
     const dom = domains.get(st.domain)!;
     streamLabel.textContent = `Stream ${st.stream + 1} of ${dom.streams.length}`;
-    summary.textContent = summaryLine(dom, st.cut, st.stream);
+    summary.textContent = summaryLine(dom, st);
   };
   store.subscribe(render);
   render();

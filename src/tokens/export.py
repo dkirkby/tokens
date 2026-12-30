@@ -69,7 +69,14 @@ def _write(path: Path, obj) -> None:
 # ---- per-domain snapshots -----------------------------------------------------
 
 
-def _vocab_tokenization_json(tok: Tokenization, case_key: str | None, streams: list[str]) -> dict:
+def _vocab_tokenization_json(tok: Tokenization, corpus_key: str, streams: list[str], groups: bool = True) -> dict:
+    """One vocabulary cut, as the snapshot carries it.
+
+    `corpus_tokens` is the mean pieces per stream over the whole corpus, not
+    over the six streams shown: it is what the trade-off plot marks, and like
+    the vocabulary it has to be the domain's number.
+    """
+    case = corpus_mod.case(corpus_key)
     out = {
         "name": tok.name,
         "title": tok.title,
@@ -78,10 +85,10 @@ def _vocab_tokenization_json(tok: Tokenization, case_key: str | None, streams: l
         "vocab": list(tok.vocab),
         "vocab_size": tok.vocab_size,
         "partition": bool(tok.is_partition(0)),
+        "corpus_tokens": round(float(np.mean([len(ids) for ids in case.tokenization.ids])), 4),
         "streams": [{"ids": tok.ids[s].tolist(), "starts": tok.starts[s].tolist()} for s in range(len(streams))],
     }
-    if case_key is not None:
-        case = corpus_mod.case(case_key)
+    if groups:
         out["groups"] = {
             g: {"labels": case.labels[g].tolist(), "names": list(case.group_names[g])}
             for g in case.labels
@@ -138,9 +145,9 @@ def text_json(stage0: dict) -> dict:
         with_domain_vocab(cuts.text_words(streams), "text/words"),
     ]
     tok_json = [
-        _vocab_tokenization_json(toks[0], None, streams),
+        _vocab_tokenization_json(toks[0], "text/chars", streams, groups=False),
         _vocab_tokenization_json(toks[1], "text/bpe_half", streams),
-        _vocab_tokenization_json(toks[2], None, streams),
+        _vocab_tokenization_json(toks[2], "text/bpe_full", streams, groups=False),
         _vocab_tokenization_json(toks[3], "text/words", streams),
     ]
     tok_json[2]["same_as"] = "words"  # merged to exhaustion, BPE is the word tokenization
@@ -156,6 +163,7 @@ def text_json(stage0: dict) -> dict:
         "alphabet": list(cuts.TEXT_ALPHABET),
         "merges": [list(m) for m in merges],
         "merges_to_words": corpus_mod.merges_to_words(),
+        "bpe_curve": corpus_mod.bpe_curve("text"),
         "streams": [{"id": f"s{i + 1}", "payload": s} for i, s in enumerate(streams)],
         "tokenizations": tok_json,
         "learning_rates": list(train_mod.LEARNING_RATES),
@@ -168,12 +176,12 @@ def dna_json(stage0: dict) -> dict:
     streams = [cuts.dna_stream(b) for b in batch.bases]
     merges = corpus_mod.dna_merges()
     tok_json = [
-        _vocab_tokenization_json(with_domain_vocab(cuts.dna_bases(streams), "dna/bases"), None, streams),
+        _vocab_tokenization_json(with_domain_vocab(cuts.dna_bases(streams), "dna/bases"), "dna/bases", streams, groups=False),
         _vocab_tokenization_json(with_domain_vocab(cuts.dna_codons(streams, 0), "dna/codons0"), "dna/codons0", streams),
         _vocab_tokenization_json(with_domain_vocab(cuts.dna_codons(streams, 1), "dna/codons1"), "dna/codons1", streams),
         _vocab_tokenization_json(with_domain_vocab(cuts.dna_codons(streams, 2), "dna/codons2"), "dna/codons2", streams),
         _vocab_tokenization_json(with_domain_vocab(cuts.dna_kmers(streams), "dna/kmers"), "dna/kmers", streams),
-        _vocab_tokenization_json(with_domain_vocab(cuts.dna_bpe(streams, merges), "dna/bpe"), None, streams),
+        _vocab_tokenization_json(with_domain_vocab(cuts.dna_bpe(streams, merges), "dna/bpe"), "dna/bpe", streams, groups=False),
     ]
     for name, key in (("codons", "dna/codons0"), ("codons1", "dna/codons1"), ("codons2", "dna/codons2")):
         j = next(t for t in tok_json if t["name"] == name)
@@ -186,6 +194,7 @@ def dna_json(stage0: dict) -> dict:
         "summary": "a coding sequence: a start codon, sense codons, a stop",
         "alphabet": list(dna_mod.BASES),
         "merges": [list(m) for m in merges],
+        "bpe_curve": corpus_mod.bpe_curve("dna"),
         "genetic_code": {"codons": list(dna_mod.CODONS), "amino_acid": dna_mod.CODON_AA, "names": list(dna_mod.AMINO_ACIDS)},
         "streams": [
             {"id": f"s{i + 1}", "payload": s, "amino_acids": [int(a) for a in batch.aa_ids[i]]}

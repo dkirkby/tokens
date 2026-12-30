@@ -236,3 +236,40 @@ a { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* ---- Act 1: the cut cards, the Merge control, the cost plot ------------- */
+
+.cut-cards { display: flex; flex-direction: column; gap: 6px; }
+.cut-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  padding: 8px 10px;
+  background: var(--surface);
+}
+.cut-title { font-weight: 600; }
+.cut-nums { font-variant-numeric: tabular-nums; color: var(--ink-dim); }
+.cut-note { color: var(--ink-dim); font-size: 0.8rem; line-height: 1.4; }
+
+.merge-bar { margin-top: 10px; }
+.merge-bar:empty { margin: 0; }
+.merge-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.merge-count { font-size: 0.85rem; font-variant-numeric: tabular-nums; color: var(--ink-dim); min-width: 9em; text-align: center; }
+.merge-next { margin: 6px 0 0; font-size: 0.8rem; color: var(--ink-dim); }
+
+.cost-plot { width: 100%; height: auto; display: block; overflow: visible; }
+.axis { stroke: var(--line); stroke-width: 1; }
+.axis-label { fill: var(--ink-dim); font-size: 9px; }
+.cost-curve { fill: none; stroke: var(--x); stroke-width: 2; opacity: 0.5; }
+.cost-dot { fill: var(--x); }
+.cost-dot.is-live { fill: var(--group-a); }
+.cost-dot.is-selected { fill: var(--glow); stroke: var(--surface); stroke-width: 2; }
+.cost-tag { fill: var(--ink-dim); font-size: 9px; }
+.cost-tag.is-selected { fill: var(--ink); font-weight: 600; }
+.plot-note, .round-trip, .promise { margin: 8px 0 0; font-size: 0.8rem; color: var(--ink-dim); line-height: 1.45; }
+.round-trip { color: var(--ink); }
+.round-trip.is-bad { font-weight: 700; }
+.promise { border-left: 2px solid var(--line); padding-left: 8px; }
+.tick { stroke: var(--line); stroke-width: 1; }
+.tick-label { fill: var(--ink-dim); font-size: 8px; font-variant-numeric: tabular-nums; }

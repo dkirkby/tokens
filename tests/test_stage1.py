@@ -184,3 +184,65 @@ def test_window_tokenizations_ship_a_pca_per_dimension(snapshot):
                     assert len(p["mean"]) == tok["n_features"]
                     assert np.asarray(p["components"]).shape == (tok["n_features"], d)
             assert len(tok["feature_names"]) == tok["n_features"]
+
+
+# ---- the trade-off curve (Stage 3) -------------------------------------------
+
+
+def test_bpe_curve_is_the_corpus_cut_at_every_merge_count():
+    """Act 1's plot walks this curve, so each point must be the real cut."""
+    from tokens import corpus as corpus_mod
+    from tokens.tokenizers import cuts as cuts_mod
+
+    curve = corpus_mod.bpe_curve("text")
+    streams, _ = corpus_mod.text_corpus()
+    merges = corpus_mod.text_merges()
+    assert len(curve) == len(merges) + 1
+    for k in (0, 1, 50, len(merges) // 2, len(merges)):
+        tok = cuts_mod.text_bpe(streams, merges, k)
+        assert curve[k]["vocab"] == tok.vocab_size
+        assert curve[k]["tokens"] == pytest.approx(np.mean([len(i) for i in tok.ids]), abs=1e-3)
+
+
+def test_the_curve_ends_where_the_shipped_cuts_are(snapshot):
+    _, doms = snapshot
+    for dom_id, first, last in (("text", "chars", "bpe"), ("dna", "bases", "bpe")):
+        curve = doms[dom_id]["bpe_curve"]
+        by = {t["name"]: t for t in doms[dom_id]["tokenizations"]}
+        assert (curve[0]["vocab"], curve[0]["tokens"]) == (by[first]["vocab_size"], by[first]["corpus_tokens"])
+        assert (curve[-1]["vocab"], curve[-1]["tokens"]) == (by[last]["vocab_size"], by[last]["corpus_tokens"])
+
+
+def test_the_text_vocabulary_peaks_and_falls(snapshot):
+    """A piece that always ends up inside a longer one stops occurring. Act 1
+    says so on screen, so it had better be true of the shipped curve."""
+    _, doms = snapshot
+    vocab = [p["vocab"] for p in doms["text"]["bpe_curve"]]
+    peak = max(range(len(vocab)), key=lambda i: vocab[i])
+    assert 0 < peak < len(vocab) - 1
+    assert vocab[peak] > vocab[-1]
+    # DNA's merges never stop growing it, so Act 1 must not make the claim there
+    dna_vocab = [p["vocab"] for p in doms["dna"]["bpe_curve"]]
+    assert dna_vocab == sorted(dna_vocab)
+
+
+def test_every_cut_reports_its_corpus_token_count(snapshot):
+    """What Act 1's cards show is the corpus's number, not the sample's.
+
+    Text's display sentences are drawn straight from the corpus, so the two
+    agree closely. DNA's are deliberately short — 24 sense codons against the
+    corpus's 300, so a strip fits a screen — so they differ by one factor,
+    which must be the *same* factor for every cut of the domain. A cut that
+    measured the wrong streams would break that.
+    """
+    _, doms = snapshot
+    for dom_id in ("text", "dna"):
+        ratios = []
+        for tok in doms[dom_id]["tokenizations"]:
+            assert tok["corpus_tokens"] > 0
+            shown = np.mean([len(s["ids"]) for s in tok["streams"]])
+            ratios.append(tok["corpus_tokens"] / shown)
+        if dom_id == "text":
+            assert max(ratios) < 1.2 and min(ratios) > 0.8
+        else:
+            assert max(ratios) / min(ratios) < 1.1

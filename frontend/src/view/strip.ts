@@ -8,15 +8,24 @@
 //
 // The strip shows *the cut*. It never shows a vector: that is Act 2's job, and
 // the arrow between them is the question Act 2 answers.
+//
+// Usually the cut is the one the snapshot ships. An Act may instead hand the
+// strip a cut it has just computed — Act 1 does, so that pressing Merge moves
+// the boundaries in the stream itself — by registering a source for its own
+// tab. The source also returns a key, and the strip rebuilds when that changes.
 
+import { shippedCut, type Cut } from "../model/act1";
 import { isVocab, tokenization } from "../model/snapshot";
 import type { Domain, WindowTokenization } from "../model/types";
-import type { Cause, State, Store } from "../state";
+import type { Act, Cause, State, Store } from "../state";
 import { h, s } from "./dom";
 import { audioBackdrop, loadPcm, Player, wavePath, WAVE_H, WAVE_W, type AudioPayload } from "./tokens/audio";
 import { drawField, imageBackdrop, type ImagePayload } from "./tokens/image";
-import { tokenLabel, tokenName, tokenNoun } from "./tokens/names";
+import { plural, tokenNoun } from "./tokens/names";
 import { sequenceBackdrop, spanRows } from "./tokens/sequence";
+
+/** A cut an Act computed itself, with a key that changes when the cut does. */
+export type CutSource = (st: State) => { cut: Cut; key: string } | null;
 
 export class Strip {
   readonly el: HTMLElement;
@@ -27,7 +36,8 @@ export class Strip {
   private buttons: HTMLButtonElement[] = [];
   private marks: (HTMLElement | SVGElement)[] = [];
   private player = new Player();
-  private shown: { domain: string; stream: number; cut: string } | null = null;
+  private shown: string | null = null;
+  private cutSources = new Map<Act, CutSource>();
 
   constructor(
     private store: Store,
@@ -50,12 +60,32 @@ export class Strip {
     return this.domains.get(st.domain)!;
   }
 
+  /** The cut this Act wants drawn while it is showing. Call `refresh` after
+   *  changing anything the source reads. */
+  setCutSource(act: Act, fn: CutSource): void {
+    this.cutSources.set(act, fn);
+    this.refresh();
+  }
+
+  refresh(): void {
+    this.update(this.store.get(), null, "click");
+  }
+
+  /** The cut on screen: the Act's own if it has one, else the snapshot's. */
+  private resolve(st: State): { cut: Cut; key: string } {
+    const own = this.cutSources.get(st.act)?.(st);
+    if (own) return own;
+    const cut = shippedCut(tokenization(this.dom(st), st.cut), st.stream);
+    return { cut, key: `snapshot/${st.cut}` };
+  }
+
   private update(st: State, _prev: State | null, _cause: Cause): void {
-    const same = this.shown && this.shown.domain === st.domain && this.shown.stream === st.stream && this.shown.cut === st.cut;
-    if (!same) {
+    const { cut, key } = this.resolve(st);
+    const full = `${st.domain}/${st.stream}/${key}`;
+    if (this.shown !== full) {
       this.player.stop();
-      this.build(st);
-      this.shown = { domain: st.domain, stream: st.stream, cut: st.cut };
+      this.build(st, cut);
+      this.shown = full;
     }
     this.mark(st);
   }
@@ -67,7 +97,7 @@ export class Strip {
 
   // ---- building ----------------------------------------------------------
 
-  private build(st: State): void {
+  private build(st: State, cut: Cut): void {
     const dom = this.dom(st);
     const tok = tokenization(dom, st.cut);
     const payload = dom.streams[st.stream].payload;
@@ -75,30 +105,23 @@ export class Strip {
     this.controls.replaceChildren();
     this.marks = [];
 
-    const n = isVocab(tok) ? tok.streams[st.stream].ids.length : tok.n_tokens;
-    const starts = isVocab(tok) ? tok.streams[st.stream].starts : tok.starts;
-    const lengths = isVocab(tok)
-      ? tok.streams[st.stream].ids.map((id) => tok.vocab[id].length)
-      : new Array<number>(n).fill((tok as WindowTokenization).size);
-
+    const { n, starts, lengths, pieces } = cut;
     if (dom.kind === "text" || dom.kind === "dna") this.buildSequence(payload as string, starts, lengths, dom.kind);
-    else if (dom.kind === "audio") this.buildAudio(dom, payload as AudioPayload, tok as WindowTokenization);
-    else this.buildImage(payload as ImagePayload, tok as WindowTokenization);
+    else if (dom.kind === "audio") this.buildAudio(dom, payload as AudioPayload, tok as WindowTokenization, cut);
+    else this.buildImage(payload as ImagePayload, tok as WindowTokenization, cut);
+
+    const noun = tokenNoun(dom, st.cut);
+    const ids = isVocab(tok) && pieces ? tok.streams[st.stream].ids : null;
 
     // the pieces this cut produces
     this.buttons = [];
     const chips = Array.from({ length: n }, (_, j) => {
-      const b = h(
-        "button",
-        {
-          type: "button",
-          class: "piece",
-          role: "option",
-          "aria-label": tokenName(dom, st.cut, st.stream, j),
-          title: tokenName(dom, st.cut, st.stream, j),
-        },
-        tokenLabel(dom, st.cut, st.stream, j),
-      );
+      const text = pieces ? (dom.kind === "text" ? pieces[j].replace(/ /g, "␣") : pieces[j]) : `#${j + 1}`;
+      // a live cut has no vocabulary yet, so it has no ids to name
+      const name = pieces
+        ? `${noun} ${j + 1}: “${text}”${ids ? `, id ${ids[j]}` : ""}`
+        : `${noun} ${j + 1}`;
+      const b = h("button", { type: "button", class: "piece", role: "option", "aria-label": name, title: name }, text);
       b.addEventListener("click", () => this.store.set({ token: j }));
       b.addEventListener("keydown", (e) => this.arrows(e, j, n));
       this.buttons.push(b);
@@ -107,11 +130,9 @@ export class Strip {
     this.pieces.replaceChildren(...chips);
     this.pieces.classList.toggle("piece-row-wide", n <= 16);
 
-    const noun = tokenNoun(dom, st.cut);
-    const overlap = isVocab(tok) && !tok.partition;
-    this.caption.textContent = overlap
-      ? `${n} ${noun}s, one per position: they overlap, so this is lossless but it is not a partition of the stream.`
-      : `${n} ${noun}s, laid end to end: together they are the stream again, exactly.`;
+    this.caption.textContent = cut.partition
+      ? `${n} ${plural(noun)}, laid end to end: together they are the stream again, exactly.`
+      : `${n} ${plural(noun)}, one per position: they overlap, so this is lossless but it is not a partition of the stream.`;
   }
 
   private arrows(e: KeyboardEvent, j: number, n: number): void {
@@ -141,7 +162,7 @@ export class Strip {
     this.view.append(el);
   }
 
-  private buildAudio(dom: Domain, pay: AudioPayload, tok: WindowTokenization): void {
+  private buildAudio(dom: Domain, pay: AudioPayload, tok: WindowTokenization, cut: Cut): void {
     const { el, wave, cuts, playhead } = audioBackdrop();
     this.view.append(el);
     const status = h("span", { class: "status" });
@@ -150,9 +171,9 @@ export class Strip {
     this.controls.append(clip, one, status);
 
     // the frame boundaries, in the waveform's own coordinates
-    const marks = tok.starts.map((at, j) => {
+    const marks = cut.starts.map((at, j) => {
       const x = (at / pay.samples) * WAVE_W;
-      const w = (tok.size / pay.samples) * WAVE_W;
+      const w = (cut.lengths[j] / pay.samples) * WAVE_W;
       const g = s("g", { class: "frame-mark" }, s("rect", { x, y: 0, width: w, height: WAVE_H }), s("line", { x1: x, x2: x, y1: 0, y2: WAVE_H }));
       this.marks[j] = g;
       return g;
@@ -176,7 +197,7 @@ export class Strip {
         clip.addEventListener("click", () => this.player.play(pcm));
         one.addEventListener("click", () => {
           const j = this.selected(this.store.get());
-          this.player.play(pcm, tok.starts[j], tok.starts[j] + tok.size);
+          this.player.play(pcm, cut.starts[j], cut.starts[j] + cut.lengths[j]);
         });
       })
       .catch((err: unknown) => {
@@ -185,12 +206,12 @@ export class Strip {
       });
   }
 
-  private buildImage(pay: ImagePayload, tok: WindowTokenization): void {
+  private buildImage(pay: ImagePayload, tok: WindowTokenization, cut: Cut): void {
     const { el, canvas } = imageBackdrop();
     drawField(canvas, pay);
     const [rows, cols] = tok.grid ?? [1, 1];
     const grid = h("div", { class: "patch-grid", style: `--cols:${cols};--rows:${rows}` });
-    for (let j = 0; j < tok.n_tokens; j++) {
+    for (let j = 0; j < cut.n; j++) {
       const cell = h("div", { class: "patch-mark", "aria-hidden": "true" });
       this.marks[j] = cell;
       grid.append(cell);

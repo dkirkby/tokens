@@ -37,7 +37,7 @@ describe("URL hash", () => {
           for (const cut of bounds.cuts[domain]) {
             const last = bounds.tokens(domain, cut, stream) - 1;
             for (const token of [null, 0, last]) {
-              const s: State = { act, domain, stream, cut, token };
+              const s: State = { act, domain, stream, cut, token, merges: null };
               expect(parseHash(formatHash(s), bounds)).toEqual(s);
             }
           }
@@ -47,8 +47,8 @@ describe("URL hash", () => {
   });
 
   it("reads the numbers that are on screen, counting from 1", () => {
-    expect(formatHash({ act: 2, domain: "dna", stream: 1, cut: "codons", token: 4 })).toBe("#act2/dna/s2/t5");
-    expect(parseHash("#act2/dna/s2/t5", bounds)).toEqual({ act: 2, domain: "dna", stream: 1, cut: "codons", token: 4 });
+    expect(formatHash({ act: 2, domain: "dna", stream: 1, cut: "codons", token: 4, merges: null })).toBe("#act2/dna/s2/t5");
+    expect(parseHash("#act2/dna/s2/t5", bounds)).toEqual({ act: 2, domain: "dna", stream: 1, cut: "codons", token: 4, merges: null });
     expect(parseHash("#act1/dna/s2/kmers/t5", bounds).cut).toBe("kmers");
   });
 
@@ -79,7 +79,7 @@ describe("URL hash", () => {
 
 describe("the state rules", () => {
   it("clears the token whenever the pieces change under it", () => {
-    const base: State = { act: 1, domain: "text", stream: 0, cut: "words", token: 3 };
+    const base: State = { act: 1, domain: "text", stream: 0, cut: "words", token: 3, merges: null };
     expect(reduce(base, { cut: "chars" }).token).toBe(null);
     expect(reduce(base, { stream: 2 }).token).toBe(null);
     expect(reduce(base, { domain: "dna" }).token).toBe(null);
@@ -88,8 +88,8 @@ describe("the state rules", () => {
   });
 
   it("a new domain starts at its first stream, on its opening cut", () => {
-    const s = reduce({ act: 2, domain: "text", stream: 4, cut: "chars", token: 1 }, { domain: "image" });
-    expect(s).toEqual({ act: 2, domain: "image", stream: 0, cut: OPENING_CUT.image, token: null });
+    const s = reduce({ act: 2, domain: "text", stream: 4, cut: "chars", token: 1, merges: 20 }, { domain: "image" });
+    expect(s).toEqual({ act: 2, domain: "image", stream: 0, cut: OPENING_CUT.image, token: null, merges: null });
   });
 
   it("the opening cut of audio and image is the one ../attention attends over", () => {

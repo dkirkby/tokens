@@ -74,8 +74,10 @@ streams also carry `amino_acids`, one per codon, `-1` for the start and stop.
 A **tokenization** is one of two kinds.
 
 `kind: "vocab"` (text, DNA) has `vocab`, `vocab_size`, `partition` (false for
-overlapping k-mers: lossless, but not a cut), optional `same_as`, and per stream `ids`
-and `starts`. The vocabulary is the **domain's**, built over the whole training corpus,
+overlapping k-mers: lossless, but not a cut), `corpus_tokens` (the mean pieces per
+stream over the whole corpus, which is what Act 1's cards and plot show — the six
+display streams are only a sample), optional `same_as`, and per stream `ids` and
+`starts`. The vocabulary is the **domain's**, built over the whole training corpus,
 never the six display streams: a token's id must be the row of the table that was
 trained. It may also carry:
 
@@ -91,8 +93,10 @@ trained. It may also carry:
 (`mean`, `scale`, `components`). `handoff` marks the cut `../attention` attends over:
 0.2 s frames and 8×8 patches, which reproduce that tool's `X`.
 
-Text and DNA also ship `alphabet` and `merges` (the learned BPE merge list); text ships
-`merges_to_words`, and DNA ships `genetic_code`.
+Text and DNA also ship `alphabet`, `merges` (the learned BPE merge list) and
+`bpe_curve`: the vocabulary size and mean sequence length after each merge, measured
+over the corpus. Act 1's Merge button walks that curve. Text ships `merges_to_words`,
+and DNA ships `genetic_code`.
 
 ### Golden fixtures
 
