@@ -39,15 +39,21 @@ export interface Pca {
   components: Matrix; // [f, d], whitened
 }
 
+/** Each measurement with its corpus mean and scale taken out: the first half
+ *  of the continuous route, shown on its own in Act 2. */
+export function standardize(pca: Pca, row: Vector): Vector {
+  return row.map((v, f) => (v - pca.mean[f]) / pca.scale[f]);
+}
+
 /** The continuous route: standardise the measurements, then project. */
 export function project(pca: Pca, feats: Matrix): Matrix {
   const d = pca.components[0].length;
   return feats.map((row) => {
+    const z = standardize(pca, row);
     const out = new Array<number>(d).fill(0);
-    for (let f = 0; f < row.length; f++) {
-      const z = (row[f] - pca.mean[f]) / pca.scale[f];
-      if (z === 0) continue;
-      for (let c = 0; c < d; c++) out[c] += z * pca.components[f][c];
+    for (let f = 0; f < z.length; f++) {
+      if (z[f] === 0) continue;
+      for (let c = 0; c < d; c++) out[c] += z[f] * pca.components[f][c];
     }
     return out;
   });
@@ -64,6 +70,18 @@ export function cosineOf(a: Vector, b: Vector): number {
   let s = 0;
   for (let i = 0; i < a.length; i++) s += a[i] * b[i];
   return s / (na * nb);
+}
+
+/** Euclidean distance: the measure Act 2's equidistance claim is about. */
+export function distance(a: Vector, b: Vector): number {
+  let s = 0;
+  for (let i = 0; i < a.length; i++) s += (a[i] - b[i]) ** 2;
+  return Math.sqrt(s);
+}
+
+/** Every pairwise Euclidean distance, as a square matrix with a zero diagonal. */
+export function distanceMatrix(rows: Matrix): Matrix {
+  return rows.map((a) => rows.map((b) => distance(a, b)));
 }
 
 /** Every pairwise cosine similarity. */

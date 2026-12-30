@@ -35,5 +35,7 @@ export function sub(base: string, index: string | number, cls?: string): HTMLSpa
 
 export function fmt(x: number, digits = 2): string {
   const t = x.toFixed(digits);
+  // a value that rounds to zero has no sign to show: "−0.00" claims one
+  if (/^-0\.?0*$/.test(t)) return t.slice(1);
   return x < 0 ? t.replace("-", "−") : t; // a true minus sign
 }

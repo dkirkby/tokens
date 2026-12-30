@@ -2,7 +2,7 @@
 // token strip mounted in its first panel. A panel with a stage number is still
 // a placeholder; the others are filled by their Act's view (PLAN.md §5.2–5.4).
 
-import { ACTS, type Act, type Store } from "../state";
+import { ACTS, type Act, type DomainId, type Store } from "../state";
 import { h } from "./dom";
 import { ACT_TITLES, WALKTHROUGH_URL, type Shell } from "./shell";
 import type { Strip } from "./strip";
@@ -11,8 +11,10 @@ interface Frame {
   title: string;
   question: string;
   panels: { title: string; stage?: number }[];
-  /** The bridge to what comes next: a sentence, and the Act it leads to, if any. */
-  next: { text: string; act?: Act };
+  /** The bridge to what comes next: a sentence, and the Act it leads to, if any.
+   *  Some bridges are not true of every domain — nothing is learned about a
+   *  window of sound — so a domain may replace the sentence with its own. */
+  next: { text: string; act?: Act; byDomain?: Partial<Record<DomainId, string>> };
 }
 
 const FRAMES: Record<Act, Frame> = {
@@ -25,8 +27,17 @@ const FRAMES: Record<Act, Frame> = {
   2: {
     title: "Act 2 · From token to vector",
     question: "A token is a name, not a number. How does a piece of a stream become a vector a network can use?",
-    panels: [{ title: "The stream" }, { title: "Ids", stage: 4 }, { title: "One-hot", stage: 4 }, { title: "The table", stage: 4 }],
-    next: { text: "The table is the only thing here that is learned. What ends up written in it?", act: 3 },
+    panels: [{ title: "The stream" }, { title: "Ids" }, { title: "One-hot" }, { title: "The table" }],
+    next: {
+      text: "The table is the only thing here that is learned. What ends up written in it?",
+      act: 3,
+      byDomain: {
+        audio:
+          "Nothing on this route is learned: the projection is fixed as soon as the corpus has been measured. Act 3 shows what a table that is learned ends up holding.",
+        image:
+          "Nothing on this route is learned: the projection is fixed as soon as the corpus has been measured. Act 3 shows what a table that is learned ends up holding.",
+      },
+    },
   },
   3: {
     title: "Act 3 · What the embedding learns",
@@ -40,6 +51,7 @@ const FRAMES: Record<Act, Frame> = {
 export function mountActs(shell: Shell, strip: Strip, store: Store): Record<Act, HTMLElement[]> {
   const slots = {} as Record<Act, HTMLElement>;
   const bodies = {} as Record<Act, HTMLElement[]>;
+  const bridges = {} as Record<Act, HTMLElement>;
   for (const a of ACTS) {
     const f = FRAMES[a];
     const panels = f.panels.map((p, i) => {
@@ -59,17 +71,32 @@ export function mountActs(shell: Shell, strip: Strip, store: Store): Record<Act,
         window.scrollTo(0, 0); // instant: nothing animates
         document.getElementById(`tab-act${go}`)?.focus({ preventScroll: true });
       });
+    const nextText = h("p", {}, f.next.text);
+    bridges[a] = nextText;
     shell.panels[a].append(
       h("header", { class: "act-head" }, h("h2", {}, f.title), h("p", { class: "question" }, f.question)),
       h("div", { class: `panels panels-act${a}` }, ...panels),
-      h("footer", { class: "act-next" }, h("p", {}, f.next.text), nextBtn),
+      h("footer", { class: "act-next" }, nextText, nextBtn),
     );
   }
   const place = () => {
-    const slot = slots[store.get().act];
+    const st = store.get();
+    const slot = slots[st.act];
     if (strip.el.parentElement !== slot) slot.append(strip.el);
+    for (const a of ACTS) {
+      const f = FRAMES[a];
+      bridges[a].textContent = f.next.byDomain?.[st.domain] ?? f.next.text;
+    }
   };
   store.subscribe(place);
   place();
   return bodies;
+}
+
+/** Renames a panel. Act 2's panels are named for the route the current domain
+ *  takes: a stream with a vocabulary has ids and a table, one without has
+ *  measurements and a projection. */
+export function setPanelTitle(body: HTMLElement, text: string): void {
+  const heading = body.parentElement?.querySelector("h2");
+  if (heading && heading.textContent !== text) heading.textContent = text;
 }

@@ -6,6 +6,7 @@ import { isVocab, loadSnapshot } from "./model/snapshot";
 import type { Domain } from "./model/types";
 import { DOMAIN_IDS, formatHash, parseHash, Store, type Bounds, type DomainId } from "./state";
 import { mountAct1 } from "./view/act1";
+import { mountAct2 } from "./view/act2";
 import { mountActs } from "./view/acts";
 import { buildShell } from "./view/shell";
 import { Strip } from "./view/strip";
@@ -31,6 +32,7 @@ loadSnapshot()
     const strip = new Strip(store, byId);
     const bodies = mountActs(shell, strip, store);
     mountAct1(bodies[1][1], bodies[1][2], store, byId, strip);
+    mountAct2(bodies[2][1], bodies[2][2], bodies[2][3], store, byId);
     root.replaceWith(shell.el);
 
     // The hash follows the state without adding history entries (a lecture

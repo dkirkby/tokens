@@ -319,6 +319,24 @@ a link to the walkthrough.
   and $x = \text{PCA}(f)$. Two routes, the same destination, which is the modality
   independence `../attention` opens with.
 
+**Built in Stage 4** (`notes/stage4.md`), with three decisions the plan did not settle:
+
+- The three panels are headed **Ids / One-hot / The table** on a route with a vocabulary
+  and **Measurements / Distances / The projection** on one without, because the routes
+  do not have the same steps. The middle panel asks both the same question — how far
+  apart are a handful of these tokens? — and gets opposite answers; that contrast is the
+  Act, and it is computed in the browser, not asserted.
+- **$d = 8$ here, named on screen.** The $d$ control is Act 3's; two of them would make
+  the Acts argue. Eight is the largest stop every domain has, since an audio frame
+  carries only eight measurements.
+- **A cut with no trained table still gets the first two panels.** Ids and one-hot need
+  nothing learned. The table panel then names the cuts of that domain that do ship one,
+  with a button for each, rather than silently rewriting the student's choice from Act 1.
+- *Nothing about id 17 is bigger than id 4* is true, but these vocabularies were built in
+  an order that is itself informative — neighbouring text ids share a sense category 68%
+  of the time against 25% by chance. So the Act measures that and says both halves: the
+  order carries something, and the network never sees it.
+
 ### 5.4 Act 3 — what the embedding learns
 
 **Question: what do the numbers come to mean?**
@@ -373,8 +391,9 @@ Identical to `../attention`, so that CI, tests and conventions carry over:
   lectures repo's version, seeding with `torch.random.fork_rng`, pytest. No linter or
   formatter.
 - **Frontend:** plain Vite + TypeScript, no React, plain SVG, KaTeX for equations,
-  vitest. Exact pinned versions. **Ask before adding any dependency, naming it and its
-  size.**
+  vitest. Exact pinned versions, the same as `../attention`'s: typescript 5.9.3,
+  vite 8.3.5, vitest 4.1.12, katex 0.19.1 (added in Stage 4, for Act 2's two equations).
+  **Ask before adding any dependency, naming it and its size.**
 
 ### Layout
 
@@ -439,8 +458,14 @@ Commits only when the user asks.
   and the word cut are its two ends rather than separate ideas; for continuous
   domains the cost axis is what a token *covers*, since every audio frame becomes the
   same eight descriptors however long it is.
-- **Stage 4 — Act 2.** Ids, one-hot and its equidistance, the lookup, and the
-  features-to-projection variant for the continuous domains.
+- **Stage 4 — Act 2. Done.** Ids, one-hot and its equidistance, the lookup, and the
+  features-to-projection variant for the continuous domains (`notes/stage4.md`). No
+  pipeline change: Stage 1 had already shipped everything Act 2 reads. The two routes
+  get different panel headings, because they do not have the same steps, and the middle
+  panel asks both the same question — how far apart are a handful of these tokens? — and
+  gets opposite answers. Id order turned out *not* to be arbitrary, so the Act measures
+  how informative it is rather than claiming it is not; $d$ is fixed at 8 here, since
+  the $d$ control is Act 3's. KaTeX was added, with the user's approval.
 - **Stage 5 — Act 3.** The editable table with provenance and Step, the map, neighbours
   and purity, the agreement card, the frame proof.
 - **Stage 6 — publish.** README schema, `CLAUDE.md`, `pages.yml`, manual QA checklist.
