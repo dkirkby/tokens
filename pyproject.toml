@@ -1,0 +1,27 @@
+[project]
+name = "tokens"
+version = "0.1.0"
+description = "Offline pipeline for the tokens explorer"
+readme = "README.md"
+authors = [
+    { name = "David Kirkby" }
+]
+requires-python = ">=3.12"
+# Same pins as ../attention, which pins torch at the lectures repo's version.
+dependencies = [
+    "numpy>=2.1",
+    "torch==2.15.0",
+]
+
+[project.scripts]
+tokens = "tokens.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,1751 @@
+{
+ "margin": 30.0,
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "d_stops": [
+  2,
+  4,
+  8,
+  16
+ ],
+ "config": {
+  "d": 8,
+  "epochs": 5,
+  "batch": 4096,
+  "lr": 0.01,
+  "negatives": 5,
+  "power": 0.75
+ },
+ "facts": {
+  "text": {
+   "sentences": 20000,
+   "vocab_words": 98,
+   "cue_words": 72,
+   "merges_learned": 333,
+   "merges_to_words": 333,
+   "mean_chars": 42.83455
+  },
+  "dna": {
+   "sequences": 400,
+   "bases_per_sequence": 906,
+   "codons": 64,
+   "sense_codons": 61,
+   "amino_acids": 20,
+   "merges_learned": 200,
+   "window": 2
+  },
+  "cases": {
+   "text/words": {
+    "vocab": 98,
+    "mean_tokens": 7.82125,
+    "round_trip": true,
+    "partition": true,
+    "labelled": {
+     "category": 72,
+     "triple": 72
+    }
+   },
+   "text/bpe": {
+    "vocab": 98,
+    "mean_tokens": 7.82125,
+    "round_trip": true,
+    "partition": true,
+    "labelled": {
+     "category": 72,
+     "triple": 72
+    }
+   },
+   "text/bpe_half": {
+    "vocab": 131,
+    "mean_tokens": 13.0218,
+    "round_trip": true,
+    "partition": true,
+    "labelled": {
+     "category": 17,
+     "triple": 17
+    }
+   },
+   "dna/codons0": {
+    "vocab": 64,
+    "mean_tokens": 302.0,
+    "round_trip": true,
+    "partition": true,
+    "labelled": {
+     "amino": 61
+    }
+   },
+   "dna/codons1": {
+    "vocab": 68,
+    "mean_tokens": 303.0,
+    "round_trip": true,
+    "partition": true,
+    "labelled": {
+     "amino": 61
+    }
+   },
+   "dna/codons2": {
+    "vocab": 67,
+    "mean_tokens": 303.0,
+    "round_trip": true,
+    "partition": true,
+    "labelled": {
+     "amino": 61
+    }
+   },
+   "dna/kmers": {
+    "vocab": 64,
+    "mean_tokens": 904.0,
+    "round_trip": true,
+    "partition": false,
+    "labelled": {
+     "amino": 61
+    }
+   },
+   "dna/bpe": {
+    "vocab": 204,
+    "mean_tokens": 265.585,
+    "round_trip": true,
+    "partition": true,
+    "labelled": {
+     "amino": 24
+    }
+   }
+  }
+ },
+ "runs": [
+  {
+   "case": "text/words",
+   "d": 2,
+   "seed": 0,
+   "loss": 2.6603507608353487,
+   "loss_first": 2.920957945255268,
+   "purity_category": 36.68300653594771,
+   "random_category": 17.647058823529413,
+   "chance_category": 17.52577319587629,
+   "purity_triple": 33.33333333333333,
+   "random_triple": 0.0,
+   "chance_triple": 2.0618556701030926,
+   "procrustes": 0.2742325665558042,
+   "ppmi_purity_category": 69.9346405228758,
+   "ppmi_purity_triple": 15.277777777777779
+  },
+  {
+   "case": "text/words",
+   "d": 2,
+   "seed": 1,
+   "loss": 2.660014712952361,
+   "loss_first": 2.90989044277792,
+   "purity_category": 25.653594771241835,
+   "random_category": 20.833333333333336,
+   "chance_category": 17.52577319587629,
+   "purity_triple": 35.41666666666667,
+   "random_triple": 4.166666666666666,
+   "chance_triple": 2.0618556701030926,
+   "procrustes": 0.2817133131954032,
+   "ppmi_purity_category": 69.9346405228758,
+   "ppmi_purity_triple": 15.277777777777779
+  },
+  {
+   "case": "text/words",
+   "d": 2,
+   "seed": 2,
+   "loss": 2.6605327052197563,
+   "loss_first": 2.915206584233006,
+   "purity_category": 30.14705882352941,
+   "random_category": 16.503267973856207,
+   "chance_category": 17.52577319587629,
+   "purity_triple": 27.083333333333332,
+   "random_triple": 0.6944444444444444,
+   "chance_triple": 2.0618556701030926,
+   "procrustes": 0.17146484446478735,
+   "ppmi_purity_category": 69.9346405228758,
+   "ppmi_purity_triple": 15.277777777777779
+  },
+  {
+   "case": "text/words",
+   "d": 4,
+   "seed": 0,
+   "loss": 2.617513334076252,
+   "loss_first": 2.8585147859553306,
+   "purity_category": 40.6045751633987,
+   "random_category": 17.973856209150327,
+   "chance_category": 17.52577319587629,
+   "purity_triple": 100.0,
+   "random_triple": 2.7777777777777777,
+   "chance_triple": 2.0618556701030926,
+   "procrustes": 0.5430343874151244,
+   "ppmi_purity_category": 100.0,
+   "ppmi_purity_triple": 19.444444444444446
+  },
+  {
+   "case": "text/words",
+   "d": 4,
+   "seed": 1,
+   "loss": 2.617020319072882,
+   "loss_first": 2.8663798274952885,
+   "purity_category": 32.761437908496724,
+   "random_category": 16.830065359477125,
+   "chance_category": 17.52577319587629,
+   "purity_triple": 95.83333333333334,
+   "random_triple": 2.083333333333333,
+   "chance_triple": 2.0618556701030926,
+   "procrustes": 0.3944068919483466,
+   "ppmi_purity_category": 100.0,
+   "ppmi_purity_triple": 19.444444444444446
+  },
+  {
+   "case": "text/words",
+   "d": 4,
+   "seed": 2,
+   "loss": 2.618823277103088,
+   "loss_first": 2.8584731961823127,
+   "purity_category": 39.46078431372549,
+   "random_category": 19.19934640522876,
+   "chance_category": 17.52577319587629,
+   "purity_triple": 99.30555555555556,
+   "random_triple": 2.083333333333333,
+   "chance_triple": 2.0618556701030926,
+   "procrustes": 0.5161088312930066,
+   "ppmi_purity_category": 100.0,
+   "ppmi_purity_triple": 19.444444444444446
+  },
+  {
+   "case": "text/words",
+   "d": 8,
+   "seed": 0,
+   "loss": 2.551170942471349,
+   "loss_first": 2.8090067528779414,
+   "purity_category": 75.65359477124183,
+   "random_category": 19.362745098039216,
+   "chance_category": 17.52577319587629,
+   "purity_triple": 100.0,
+   "random_triple": 2.7777777777777777,
+   "chance_triple": 2.0618556701030926,
+   "procrustes": 0.8889879293132784,
+   "ppmi_purity_category": 81.78104575163398,
+   "ppmi_purity_triple": 100.0
+  },
+  {
+   "case": "text/words",
+   "d": 8,
+   "seed": 1,
+   "loss": 2.5498753878730134,
+   "loss_first": 2.8068280408735466,
+   "purity_category": 76.06209150326796,
+   "random_category": 19.28104575163399,
+   "chance_category": 17.52577319587629,
+   "purity_triple": 100.0,
+   "random_triple": 3.4722222222222223,
+   "chance_triple": 2.0618556701030926,
+   "procrustes": 0.8305930191701837,
+   "ppmi_purity_category": 81.78104575163398,
+   "ppmi_purity_triple": 100.0
+  },
+  {
+   "case": "text/words",
+   "d": 8,
+   "seed": 2,
+   "loss": 2.549159314921129,
+   "loss_first": 2.8106901626328407,
+   "purity_category": 66.25816993464053,
+   "random_category": 16.911764705882355,
+   "chance_category": 17.52577319587629,
+   "purity_triple": 100.0,
+   "random_triple": 2.7777777777777777,
+   "chance_triple": 2.0618556701030926,
+   "procrustes": 0.8403583187165916,
+   "ppmi_purity_category": 81.78104575163398,
+   "ppmi_purity_triple": 100.0
+  },
+  {
+   "case": "text/words",
+   "d": 16,
+   "seed": 0,
+   "loss": 2.539031075641672,
+   "loss_first": 2.7503757687664803,
+   "purity_category": 81.94444444444443,
+   "random_category": 19.28104575163399,
+   "chance_category": 17.52577319587629,
+   "purity_triple": 100.0,
+   "random_triple": 6.944444444444445,
+   "chance_triple": 2.0618556701030926,
+   "procrustes": 0.8546541400774955,
+   "ppmi_purity_category": 49.18300653594771,
+   "ppmi_purity_triple": 100.0
+  },
+  {
+   "case": "text/words",
+   "d": 16,
+   "seed": 1,
+   "loss": 2.5390295268156717,
+   "loss_first": 2.7574556291668064,
+   "purity_category": 81.69934640522875,
+   "random_category": 15.359477124183007,
+   "chance_category": 17.52577319587629,
+   "purity_triple": 100.0,
+   "random_triple": 0.0,
+   "chance_triple": 2.0618556701030926,
+   "procrustes": 0.8490643752913588,
+   "ppmi_purity_category": 49.18300653594771,
+   "ppmi_purity_triple": 100.0
+  },
+  {
+   "case": "text/words",
+   "d": 16,
+   "seed": 2,
+   "loss": 2.53919114592971,
+   "loss_first": 2.7495077246962034,
+   "purity_category": 84.15032679738562,
+   "random_category": 17.23856209150327,
+   "chance_category": 17.52577319587629,
+   "purity_triple": 100.0,
+   "random_triple": 0.6944444444444444,
+   "chance_triple": 2.0618556701030926,
+   "procrustes": 0.8610111984140358,
+   "ppmi_purity_category": 49.18300653594771,
+   "ppmi_purity_triple": 100.0
+  },
+  {
+   "case": "text/bpe",
+   "d": 2,
+   "seed": 0,
+   "loss": 2.6613330244484548,
+   "loss_first": 2.907059743476488,
+   "purity_category": 25.24509803921569,
+   "random_category": 15.114379084967322,
+   "chance_category": 17.52577319587629,
+   "purity_triple": 51.388888888888886,
+   "random_triple": 1.3888888888888888,
+   "chance_triple": 2.0618556701030926
+  },
+  {
+   "case": "text/bpe",
+   "d": 2,
+   "seed": 1,
+   "loss": 2.6613207384763573,
+   "loss_first": 2.916727508127215,
+   "purity_category": 27.20588235294118,
+   "random_category": 18.137254901960784,
+   "chance_category": 17.52577319587629,
+   "purity_triple": 40.97222222222222,
+   "random_triple": 3.4722222222222223,
+   "chance_triple": 2.0618556701030926
+  },
+  {
+   "case": "text/bpe",
+   "d": 2,
+   "seed": 2,
+   "loss": 2.6603382100395825,
+   "loss_first": 2.9308814913653656,
+   "purity_category": 32.35294117647059,
+   "random_category": 17.156862745098035,
+   "chance_category": 17.52577319587629,
+   "purity_triple": 30.555555555555557,
+   "random_triple": 2.083333333333333,
+   "chance_triple": 2.0618556701030926
+  },
+  {
+   "case": "text/bpe",
+   "d": 4,
+   "seed": 0,
+   "loss": 2.617465642966837,
+   "loss_first": 2.855311725453223,
+   "purity_category": 33.088235294117645,
+   "random_category": 15.76797385620915,
+   "chance_category": 17.52577319587629,
+   "purity_triple": 100.0,
+   "random_triple": 3.4722222222222223,
+   "chance_triple": 2.0618556701030926
+  },
+  {
+   "case": "text/bpe",
+   "d": 4,
+   "seed": 1,
+   "loss": 2.618332892907859,
+   "loss_first": 2.8529991871592726,
+   "purity_category": 31.862745098039213,
+   "random_category": 17.23856209150327,
+   "chance_category": 17.52577319587629,
+   "purity_triple": 100.0,
+   "random_triple": 1.3888888888888888,
+   "chance_triple": 2.0618556701030926
+  },
+  {
+   "case": "text/bpe",
+   "d": 4,
+   "seed": 2,
+   "loss": 2.6180243988390832,
+   "loss_first": 2.8530745676755025,
+   "purity_category": 41.66666666666667,
+   "random_category": 16.993464052287585,
+   "chance_category": 17.52577319587629,
+   "purity_triple": 100.0,
+   "random_triple": 2.083333333333333,
+   "chance_triple": 2.0618556701030926
+  },
+  {
+   "case": "text/bpe",
+   "d": 8,
+   "seed": 0,
+   "loss": 2.5507605146652153,
+   "loss_first": 2.816171010248573,
+   "purity_category": 72.63071895424838,
+   "random_category": 16.83006535947712,
+   "chance_category": 17.52577319587629,
+   "purity_triple": 100.0,
+   "random_triple": 2.7777777777777777,
+   "chance_triple": 2.0618556701030926
+  },
+  {
+   "case": "text/bpe",
+   "d": 8,
+   "seed": 1,
+   "loss": 2.551329918398479,
+   "loss_first": 2.808404510697719,
+   "purity_category": 76.30718954248368,
+   "random_category": 16.993464052287578,
+   "chance_category": 17.52577319587629,
+   "purity_triple": 100.0,
+   "random_triple": 4.861111111111112,
+   "chance_triple": 2.0618556701030926
+  },
+  {
+   "case": "text/bpe",
+   "d": 8,
+   "seed": 2,
+   "loss": 2.550157557858353,
+   "loss_first": 2.8116293970393222,
+   "purity_category": 73.93790849673204,
+   "random_category": 15.686274509803924,
+   "chance_category": 17.52577319587629,
+   "purity_triple": 100.0,
+   "random_triple": 4.861111111111112,
+   "chance_triple": 2.0618556701030926
+  },
+  {
+   "case": "text/bpe",
+   "d": 16,
+   "seed": 0,
+   "loss": 2.5394019731170787,
+   "loss_first": 2.754349365013817,
+   "purity_category": 82.18954248366013,
+   "random_category": 16.911764705882355,
+   "chance_category": 17.52577319587629,
+   "purity_triple": 100.0,
+   "random_triple": 2.7777777777777777,
+   "chance_triple": 2.0618556701030926
+  },
+  {
+   "case": "text/bpe",
+   "d": 16,
+   "seed": 1,
+   "loss": 2.539072460711483,
+   "loss_first": 2.7563068131629374,
+   "purity_category": 82.02614379084969,
+   "random_category": 17.97385620915033,
+   "chance_category": 17.52577319587629,
+   "purity_triple": 100.0,
+   "random_triple": 0.6944444444444444,
+   "chance_triple": 2.0618556701030926
+  },
+  {
+   "case": "text/bpe",
+   "d": 16,
+   "seed": 2,
+   "loss": 2.5388905605033183,
+   "loss_first": 2.752450056637375,
+   "purity_category": 82.10784313725489,
+   "random_category": 18.137254901960784,
+   "chance_category": 17.52577319587629,
+   "purity_triple": 100.0,
+   "random_triple": 1.3888888888888888,
+   "chance_triple": 2.0618556701030926
+  },
+  {
+   "case": "text/bpe_half",
+   "d": 2,
+   "seed": 0,
+   "loss": 2.6475820566264407,
+   "loss_first": 2.7432967182918135,
+   "purity_category": 13.23529411764706,
+   "random_category": 0.0,
+   "chance_category": 2.6244343891402715,
+   "purity_triple": 10.0,
+   "random_triple": 0.0,
+   "chance_triple": 1.2307692307692308
+  },
+  {
+   "case": "text/bpe_half",
+   "d": 2,
+   "seed": 1,
+   "loss": 2.647702557177303,
+   "loss_first": 2.7436710238357223,
+   "purity_category": 9.80392156862745,
+   "random_category": 1.4705882352941175,
+   "chance_category": 2.6244343891402715,
+   "purity_triple": 20.0,
+   "random_triple": 0.0,
+   "chance_triple": 1.2307692307692308
+  },
+  {
+   "case": "text/bpe_half",
+   "d": 2,
+   "seed": 2,
+   "loss": 2.647774191099997,
+   "loss_first": 2.7495038729534507,
+   "purity_category": 16.176470588235293,
+   "random_category": 5.88235294117647,
+   "chance_category": 2.6244343891402715,
+   "purity_triple": 10.0,
+   "random_triple": 0.0,
+   "chance_triple": 1.2307692307692308
+  },
+  {
+   "case": "text/bpe_half",
+   "d": 4,
+   "seed": 0,
+   "loss": 2.6042019770793106,
+   "loss_first": 2.7020332109255825,
+   "purity_category": 26.47058823529412,
+   "random_category": 0.0,
+   "chance_category": 2.6244343891402715,
+   "purity_triple": 100.0,
+   "random_triple": 0.0,
+   "chance_triple": 1.2307692307692308
+  },
+  {
+   "case": "text/bpe_half",
+   "d": 4,
+   "seed": 1,
+   "loss": 2.60396338777099,
+   "loss_first": 2.71005152749448,
+   "purity_category": 26.47058823529412,
+   "random_category": 0.0,
+   "chance_category": 2.6244343891402715,
+   "purity_triple": 100.0,
+   "random_triple": 0.0,
+   "chance_triple": 1.2307692307692308
+  },
+  {
+   "case": "text/bpe_half",
+   "d": 4,
+   "seed": 2,
+   "loss": 2.6046438273823633,
+   "loss_first": 2.709463051514177,
+   "purity_category": 29.411764705882355,
+   "random_category": 0.0,
+   "chance_category": 2.6244343891402715,
+   "purity_triple": 80.0,
+   "random_triple": 0.0,
+   "chance_triple": 1.2307692307692308
+  },
+  {
+   "case": "text/bpe_half",
+   "d": 8,
+   "seed": 0,
+   "loss": 2.5481778244907622,
+   "loss_first": 2.644375723006333,
+   "purity_category": 27.941176470588236,
+   "random_category": 6.862745098039215,
+   "chance_category": 2.6244343891402715,
+   "purity_triple": 100.0,
+   "random_triple": 10.0,
+   "chance_triple": 1.2307692307692308
+  },
+  {
+   "case": "text/bpe_half",
+   "d": 8,
+   "seed": 1,
+   "loss": 2.5495911013576222,
+   "loss_first": 2.6482679545648398,
+   "purity_category": 31.372549019607842,
+   "random_category": 0.0,
+   "chance_category": 2.6244343891402715,
+   "purity_triple": 100.0,
+   "random_triple": 0.0,
+   "chance_triple": 1.2307692307692308
+  },
+  {
+   "case": "text/bpe_half",
+   "d": 8,
+   "seed": 2,
+   "loss": 2.548567469160229,
+   "loss_first": 2.6446517997575887,
+   "purity_category": 32.35294117647059,
+   "random_category": 2.941176470588235,
+   "chance_category": 2.6244343891402715,
+   "purity_triple": 100.0,
+   "random_triple": 20.0,
+   "chance_triple": 1.2307692307692308
+  },
+  {
+   "case": "text/bpe_half",
+   "d": 16,
+   "seed": 0,
+   "loss": 2.511861258523406,
+   "loss_first": 2.5960976601340073,
+   "purity_category": 46.56862745098039,
+   "random_category": 0.0,
+   "chance_category": 2.6244343891402715,
+   "purity_triple": 100.0,
+   "random_triple": 0.0,
+   "chance_triple": 1.2307692307692308
+  },
+  {
+   "case": "text/bpe_half",
+   "d": 16,
+   "seed": 1,
+   "loss": 2.5123834160371756,
+   "loss_first": 2.599697469675834,
+   "purity_category": 40.686274509803916,
+   "random_category": 2.941176470588235,
+   "chance_category": 2.6244343891402715,
+   "purity_triple": 100.0,
+   "random_triple": 0.0,
+   "chance_triple": 1.2307692307692308
+  },
+  {
+   "case": "text/bpe_half",
+   "d": 16,
+   "seed": 2,
+   "loss": 2.51181664039239,
+   "loss_first": 2.598957214085609,
+   "purity_category": 46.56862745098039,
+   "random_category": 0.0,
+   "chance_category": 2.6244343891402715,
+   "purity_triple": 100.0,
+   "random_triple": 0.0,
+   "chance_triple": 1.2307692307692308
+  },
+  {
+   "case": "dna/codons0",
+   "d": 2,
+   "seed": 0,
+   "loss": 2.6703250514806407,
+   "loss_first": 3.222092998349131,
+   "purity_amino": 52.31638418079096,
+   "random_amino": 4.858757062146893,
+   "chance_amino": 4.681194511702986
+  },
+  {
+   "case": "dna/codons0",
+   "d": 2,
+   "seed": 1,
+   "loss": 2.666680675512939,
+   "loss_first": 3.2191535904641557,
+   "purity_amino": 46.779661016949156,
+   "random_amino": 6.214689265536723,
+   "chance_amino": 4.681194511702986
+  },
+  {
+   "case": "dna/codons0",
+   "d": 2,
+   "seed": 2,
+   "loss": 2.6658972916150847,
+   "loss_first": 3.213483977436821,
+   "purity_amino": 44.06779661016949,
+   "random_amino": 6.440677966101695,
+   "chance_amino": 4.681194511702986
+  },
+  {
+   "case": "dna/codons0",
+   "d": 4,
+   "seed": 0,
+   "loss": 2.63086167633831,
+   "loss_first": 3.1223218839775506,
+   "purity_amino": 97.17514124293785,
+   "random_amino": 3.8418079096045195,
+   "chance_amino": 4.681194511702986
+  },
+  {
+   "case": "dna/codons0",
+   "d": 4,
+   "seed": 1,
+   "loss": 2.6333836297306563,
+   "loss_first": 3.0810564678877643,
+   "purity_amino": 93.22033898305084,
+   "random_amino": 1.5819209039548021,
+   "chance_amino": 4.681194511702986
+  },
+  {
+   "case": "dna/codons0",
+   "d": 4,
+   "seed": 2,
+   "loss": 2.629051358481612,
+   "loss_first": 3.0790883908136912,
+   "purity_amino": 98.87005649717513,
+   "random_amino": 2.8248587570621466,
+   "chance_amino": 4.681194511702986
+  },
+  {
+   "case": "dna/codons0",
+   "d": 8,
+   "seed": 0,
+   "loss": 2.6019062455600985,
+   "loss_first": 2.9867595723861466,
+   "purity_amino": 100.0,
+   "random_amino": 7.796610169491524,
+   "chance_amino": 4.681194511702986
+  },
+  {
+   "case": "dna/codons0",
+   "d": 8,
+   "seed": 1,
+   "loss": 2.598463316741283,
+   "loss_first": 2.9968617182206394,
+   "purity_amino": 100.0,
+   "random_amino": 5.536723163841808,
+   "chance_amino": 4.681194511702986
+  },
+  {
+   "case": "dna/codons0",
+   "d": 8,
+   "seed": 2,
+   "loss": 2.5974717477871456,
+   "loss_first": 3.0130012032672293,
+   "purity_amino": 100.0,
+   "random_amino": 2.7118644067796613,
+   "chance_amino": 4.681194511702986
+  },
+  {
+   "case": "dna/codons0",
+   "d": 16,
+   "seed": 0,
+   "loss": 2.578157182747433,
+   "loss_first": 2.9108971785388253,
+   "purity_amino": 100.0,
+   "random_amino": 11.412429378531073,
+   "chance_amino": 4.681194511702986
+  },
+  {
+   "case": "dna/codons0",
+   "d": 16,
+   "seed": 1,
+   "loss": 2.578200784515025,
+   "loss_first": 2.9266522295820137,
+   "purity_amino": 100.0,
+   "random_amino": 2.1468926553672314,
+   "chance_amino": 4.681194511702986
+  },
+  {
+   "case": "dna/codons0",
+   "d": 16,
+   "seed": 2,
+   "loss": 2.5781634528783712,
+   "loss_first": 2.9245820560867894,
+   "purity_amino": 100.0,
+   "random_amino": 2.033898305084746,
+   "chance_amino": 4.681194511702986
+  },
+  {
+   "case": "dna/codons1",
+   "d": 2,
+   "seed": 0,
+   "loss": 2.694205580058185,
+   "loss_first": 3.226419236292293,
+   "purity_amino": 6.101694915254237,
+   "random_amino": 4.1807909604519775,
+   "chance_amino": 4.401720212496837
+  },
+  {
+   "case": "dna/codons1",
+   "d": 2,
+   "seed": 1,
+   "loss": 2.688810336380258,
+   "loss_first": 3.2244686515928302,
+   "purity_amino": 3.0508474576271185,
+   "random_amino": 5.875706214689266,
+   "chance_amino": 4.401720212496837
+  },
+  {
+   "case": "dna/codons1",
+   "d": 2,
+   "seed": 2,
+   "loss": 2.695405465738097,
+   "loss_first": 3.209918648291188,
+   "purity_amino": 4.745762711864407,
+   "random_amino": 6.440677966101695,
+   "chance_amino": 4.401720212496837
+  },
+  {
+   "case": "dna/codons1",
+   "d": 4,
+   "seed": 0,
+   "loss": 2.6707686813158382,
+   "loss_first": 3.1119254044553335,
+   "purity_amino": 1.9209039548022597,
+   "random_amino": 3.8418079096045195,
+   "chance_amino": 4.401720212496837
+  },
+  {
+   "case": "dna/codons1",
+   "d": 4,
+   "seed": 1,
+   "loss": 2.6704782743121855,
+   "loss_first": 3.0943922664870076,
+   "purity_amino": 3.050847457627119,
+   "random_amino": 1.5819209039548021,
+   "chance_amino": 4.401720212496837
+  },
+  {
+   "case": "dna/codons1",
+   "d": 4,
+   "seed": 2,
+   "loss": 2.672480756718523,
+   "loss_first": 3.098218726716429,
+   "purity_amino": 5.706214689265536,
+   "random_amino": 2.8248587570621466,
+   "chance_amino": 4.401720212496837
+  },
+  {
+   "case": "dna/codons1",
+   "d": 8,
+   "seed": 0,
+   "loss": 2.654542934851069,
+   "loss_first": 2.9984530731694616,
+   "purity_amino": 2.8248587570621466,
+   "random_amino": 7.796610169491524,
+   "chance_amino": 4.401720212496837
+  },
+  {
+   "case": "dna/codons1",
+   "d": 8,
+   "seed": 1,
+   "loss": 2.6508577860172706,
+   "loss_first": 2.994046989633867,
+   "purity_amino": 1.807909604519774,
+   "random_amino": 4.632768361581921,
+   "chance_amino": 4.401720212496837
+  },
+  {
+   "case": "dna/codons1",
+   "d": 8,
+   "seed": 2,
+   "loss": 2.652229921141667,
+   "loss_first": 3.003094256197042,
+   "purity_amino": 2.7118644067796613,
+   "random_amino": 2.7118644067796613,
+   "chance_amino": 4.401720212496837
+  },
+  {
+   "case": "dna/codons1",
+   "d": 16,
+   "seed": 0,
+   "loss": 2.6419254923104054,
+   "loss_first": 2.922577788794219,
+   "purity_amino": 6.892655367231638,
+   "random_amino": 11.412429378531073,
+   "chance_amino": 4.401720212496837
+  },
+  {
+   "case": "dna/codons1",
+   "d": 16,
+   "seed": 1,
+   "loss": 2.6412817832921474,
+   "loss_first": 2.9232321005357833,
+   "purity_amino": 6.214689265536723,
+   "random_amino": 2.1468926553672314,
+   "chance_amino": 4.401720212496837
+  },
+  {
+   "case": "dna/codons1",
+   "d": 16,
+   "seed": 2,
+   "loss": 2.641770375838525,
+   "loss_first": 2.947070872937862,
+   "purity_amino": 6.3276836158192085,
+   "random_amino": 2.033898305084746,
+   "chance_amino": 4.401720212496837
+  },
+  {
+   "case": "dna/codons2",
+   "d": 2,
+   "seed": 0,
+   "loss": 2.672557272333806,
+   "loss_first": 3.2260453672235085,
+   "purity_amino": 3.6158192090395476,
+   "random_amino": 4.1807909604519775,
+   "chance_amino": 4.468412942989214
+  },
+  {
+   "case": "dna/codons2",
+   "d": 2,
+   "seed": 1,
+   "loss": 2.687504044243352,
+   "loss_first": 3.2416632575261257,
+   "purity_amino": 4.971751412429379,
+   "random_amino": 5.875706214689266,
+   "chance_amino": 4.468412942989214
+  },
+  {
+   "case": "dna/codons2",
+   "d": 2,
+   "seed": 2,
+   "loss": 2.6703957664274656,
+   "loss_first": 3.2215464828896088,
+   "purity_amino": 9.209039548022599,
+   "random_amino": 6.440677966101695,
+   "chance_amino": 4.468412942989214
+  },
+  {
+   "case": "dna/codons2",
+   "d": 4,
+   "seed": 0,
+   "loss": 2.645474661056873,
+   "loss_first": 3.076531168793762,
+   "purity_amino": 3.389830508474576,
+   "random_amino": 3.8418079096045195,
+   "chance_amino": 4.468412942989214
+  },
+  {
+   "case": "dna/codons2",
+   "d": 4,
+   "seed": 1,
+   "loss": 2.636780462881819,
+   "loss_first": 3.1051720239155327,
+   "purity_amino": 4.519774011299436,
+   "random_amino": 1.5819209039548021,
+   "chance_amino": 4.468412942989214
+  },
+  {
+   "case": "dna/codons2",
+   "d": 4,
+   "seed": 2,
+   "loss": 2.6374200482629426,
+   "loss_first": 3.1025939731376484,
+   "purity_amino": 5.423728813559322,
+   "random_amino": 2.8248587570621466,
+   "chance_amino": 4.468412942989214
+  },
+  {
+   "case": "dna/codons2",
+   "d": 8,
+   "seed": 0,
+   "loss": 2.614202684146255,
+   "loss_first": 2.9964469663578877,
+   "purity_amino": 3.954802259887006,
+   "random_amino": 7.796610169491524,
+   "chance_amino": 4.468412942989214
+  },
+  {
+   "case": "dna/codons2",
+   "d": 8,
+   "seed": 1,
+   "loss": 2.611922864645077,
+   "loss_first": 2.999834991062854,
+   "purity_amino": 3.728813559322034,
+   "random_amino": 5.19774011299435,
+   "chance_amino": 4.468412942989214
+  },
+  {
+   "case": "dna/codons2",
+   "d": 8,
+   "seed": 2,
+   "loss": 2.6101575969107706,
+   "loss_first": 2.9892002592355658,
+   "purity_amino": 3.389830508474576,
+   "random_amino": 2.7118644067796613,
+   "chance_amino": 4.468412942989214
+  },
+  {
+   "case": "dna/codons2",
+   "d": 16,
+   "seed": 0,
+   "loss": 2.596653711262034,
+   "loss_first": 2.915506372768092,
+   "purity_amino": 3.050847457627119,
+   "random_amino": 11.412429378531073,
+   "chance_amino": 4.468412942989214
+  },
+  {
+   "case": "dna/codons2",
+   "d": 16,
+   "seed": 1,
+   "loss": 2.5962654340089255,
+   "loss_first": 2.924811760758484,
+   "purity_amino": 2.7118644067796613,
+   "random_amino": 2.1468926553672314,
+   "chance_amino": 4.468412942989214
+  },
+  {
+   "case": "dna/codons2",
+   "d": 16,
+   "seed": 2,
+   "loss": 2.596480767327557,
+   "loss_first": 2.937165252628611,
+   "purity_amino": 3.389830508474576,
+   "random_amino": 2.033898305084746,
+   "chance_amino": 4.468412942989214
+  },
+  {
+   "case": "dna/kmers",
+   "d": 2,
+   "seed": 0,
+   "loss": 2.5653470247855146,
+   "loss_first": 2.8629736027440207,
+   "purity_amino": 5.141242937853107,
+   "random_amino": 4.858757062146893,
+   "chance_amino": 4.681194511702986
+  },
+  {
+   "case": "dna/kmers",
+   "d": 2,
+   "seed": 1,
+   "loss": 2.5655580596606815,
+   "loss_first": 2.8487433786101617,
+   "purity_amino": 6.610169491525424,
+   "random_amino": 6.214689265536723,
+   "chance_amino": 4.681194511702986
+  },
+  {
+   "case": "dna/kmers",
+   "d": 2,
+   "seed": 2,
+   "loss": 2.567323275505341,
+   "loss_first": 2.864822282949643,
+   "purity_amino": 9.83050847457627,
+   "random_amino": 6.440677966101695,
+   "chance_amino": 4.681194511702986
+  },
+  {
+   "case": "dna/kmers",
+   "d": 4,
+   "seed": 0,
+   "loss": 2.364421910177638,
+   "loss_first": 2.7294227482116784,
+   "purity_amino": 5.310734463276836,
+   "random_amino": 3.8418079096045195,
+   "chance_amino": 4.681194511702986
+  },
+  {
+   "case": "dna/kmers",
+   "d": 4,
+   "seed": 1,
+   "loss": 2.364007400866691,
+   "loss_first": 2.755355430650579,
+   "purity_amino": 3.2768361581920904,
+   "random_amino": 1.5819209039548021,
+   "chance_amino": 4.681194511702986
+  },
+  {
+   "case": "dna/kmers",
+   "d": 4,
+   "seed": 2,
+   "loss": 2.363810192964084,
+   "loss_first": 2.738981514442,
+   "purity_amino": 3.8418079096045195,
+   "random_amino": 2.8248587570621466,
+   "chance_amino": 4.681194511702986
+  },
+  {
+   "case": "dna/kmers",
+   "d": 8,
+   "seed": 0,
+   "loss": 2.1900333268807537,
+   "loss_first": 2.567450867195869,
+   "purity_amino": 10.621468926553671,
+   "random_amino": 7.796610169491524,
+   "chance_amino": 4.681194511702986
+  },
+  {
+   "case": "dna/kmers",
+   "d": 8,
+   "seed": 1,
+   "loss": 2.1858951588363857,
+   "loss_first": 2.5715292638530363,
+   "purity_amino": 12.824858757062147,
+   "random_amino": 5.536723163841808,
+   "chance_amino": 4.681194511702986
+  },
+  {
+   "case": "dna/kmers",
+   "d": 8,
+   "seed": 2,
+   "loss": 2.1867321792190424,
+   "loss_first": 2.570890154481925,
+   "purity_amino": 8.24858757062147,
+   "random_amino": 2.7118644067796613,
+   "chance_amino": 4.681194511702986
+  },
+  {
+   "case": "dna/kmers",
+   "d": 16,
+   "seed": 0,
+   "loss": 1.96454636140015,
+   "loss_first": 2.3749904783993876,
+   "purity_amino": 17.51412429378531,
+   "random_amino": 11.412429378531073,
+   "chance_amino": 4.681194511702986
+  },
+  {
+   "case": "dna/kmers",
+   "d": 16,
+   "seed": 1,
+   "loss": 1.9661563213987694,
+   "loss_first": 2.371572172143783,
+   "purity_amino": 14.689265536723163,
+   "random_amino": 2.1468926553672314,
+   "chance_amino": 4.681194511702986
+  },
+  {
+   "case": "dna/kmers",
+   "d": 16,
+   "seed": 2,
+   "loss": 1.9613288489576852,
+   "loss_first": 2.3812613767058566,
+   "purity_amino": 10.847457627118644,
+   "random_amino": 2.033898305084746,
+   "chance_amino": 4.681194511702986
+  },
+  {
+   "case": "dna/bpe",
+   "d": 2,
+   "seed": 0,
+   "loss": 2.6793341275894837,
+   "loss_first": 3.333238512811954,
+   "purity_amino": 0.0,
+   "random_amino": 0.0,
+   "chance_amino": 0.6773399014778325
+  },
+  {
+   "case": "dna/bpe",
+   "d": 2,
+   "seed": 1,
+   "loss": 2.6793161321892045,
+   "loss_first": 3.2907341416796614,
+   "purity_amino": 0.0,
+   "random_amino": 0.0,
+   "chance_amino": 0.6773399014778325
+  },
+  {
+   "case": "dna/bpe",
+   "d": 2,
+   "seed": 2,
+   "loss": 2.679490208596452,
+   "loss_first": 3.3067588461820607,
+   "purity_amino": 0.0,
+   "random_amino": 0.0,
+   "chance_amino": 0.6773399014778325
+  },
+  {
+   "case": "dna/bpe",
+   "d": 4,
+   "seed": 0,
+   "loss": 2.6736811822358613,
+   "loss_first": 3.2072826492625484,
+   "purity_amino": 0.0,
+   "random_amino": 0.0,
+   "chance_amino": 0.6773399014778325
+  },
+  {
+   "case": "dna/bpe",
+   "d": 4,
+   "seed": 1,
+   "loss": 2.672011630696774,
+   "loss_first": 3.184843135669573,
+   "purity_amino": 0.0,
+   "random_amino": 0.0,
+   "chance_amino": 0.6773399014778325
+  },
+  {
+   "case": "dna/bpe",
+   "d": 4,
+   "seed": 2,
+   "loss": 2.6744041533242373,
+   "loss_first": 3.166000505293332,
+   "purity_amino": 0.0,
+   "random_amino": 0.0,
+   "chance_amino": 0.6773399014778325
+  },
+  {
+   "case": "dna/bpe",
+   "d": 8,
+   "seed": 0,
+   "loss": 2.6576622745726546,
+   "loss_first": 3.0430714872818387,
+   "purity_amino": 6.25,
+   "random_amino": 0.0,
+   "chance_amino": 0.6773399014778325
+  },
+  {
+   "case": "dna/bpe",
+   "d": 8,
+   "seed": 1,
+   "loss": 2.65749736057646,
+   "loss_first": 3.0831819629286397,
+   "purity_amino": 0.0,
+   "random_amino": 0.0,
+   "chance_amino": 0.6773399014778325
+  },
+  {
+   "case": "dna/bpe",
+   "d": 8,
+   "seed": 2,
+   "loss": 2.657172919109661,
+   "loss_first": 3.0828468614018467,
+   "purity_amino": 3.125,
+   "random_amino": 0.0,
+   "chance_amino": 0.6773399014778325
+  },
+  {
+   "case": "dna/bpe",
+   "d": 16,
+   "seed": 0,
+   "loss": 2.634799527786103,
+   "loss_first": 2.963955970508087,
+   "purity_amino": 6.25,
+   "random_amino": 0.0,
+   "chance_amino": 0.6773399014778325
+  },
+  {
+   "case": "dna/bpe",
+   "d": 16,
+   "seed": 1,
+   "loss": 2.6347437432870513,
+   "loss_first": 2.9751469374249204,
+   "purity_amino": 12.5,
+   "random_amino": 0.0,
+   "chance_amino": 0.6773399014778325
+  },
+  {
+   "case": "dna/bpe",
+   "d": 16,
+   "seed": 2,
+   "loss": 2.636889496121716,
+   "loss_first": 2.982549354525705,
+   "purity_amino": 12.5,
+   "random_amino": 0.0,
+   "chance_amino": 0.6773399014778325
+  }
+ ],
+ "summary": [
+  {
+   "case": "dna/bpe",
+   "d": 2,
+   "loss": 2.6793801561250468,
+   "amino": {
+    "purity": 0.0,
+    "spread": 0.0,
+    "random": 0.0,
+    "chance": 0.6773399014778325,
+    "gain": 0.0,
+    "passes": false
+   }
+  },
+  {
+   "case": "dna/bpe",
+   "d": 4,
+   "loss": 2.6733656554189573,
+   "amino": {
+    "purity": 0.0,
+    "spread": 0.0,
+    "random": 0.0,
+    "chance": 0.6773399014778325,
+    "gain": 0.0,
+    "passes": false
+   }
+  },
+  {
+   "case": "dna/bpe",
+   "d": 8,
+   "loss": 2.6574441847529253,
+   "amino": {
+    "purity": 3.125,
+    "spread": 6.25,
+    "random": 0.0,
+    "chance": 0.6773399014778325,
+    "gain": 3.125,
+    "passes": false
+   }
+  },
+  {
+   "case": "dna/bpe",
+   "d": 16,
+   "loss": 2.6354775890649567,
+   "amino": {
+    "purity": 10.416666666666666,
+    "spread": 6.25,
+    "random": 0.0,
+    "chance": 0.6773399014778325,
+    "gain": 10.416666666666666,
+    "passes": false
+   }
+  },
+  {
+   "case": "dna/codons0",
+   "d": 2,
+   "loss": 2.6676343395362214,
+   "amino": {
+    "purity": 47.72128060263654,
+    "spread": 8.248587570621474,
+    "random": 5.838041431261771,
+    "chance": 4.681194511702986,
+    "gain": 41.88323917137477,
+    "passes": true
+   }
+  },
+  {
+   "case": "dna/codons0",
+   "d": 4,
+   "loss": 2.631098888183526,
+   "amino": {
+    "purity": 96.42184557438794,
+    "spread": 5.649717514124291,
+    "random": 2.749529190207156,
+    "chance": 4.681194511702986,
+    "gain": 93.67231638418079,
+    "passes": true
+   }
+  },
+  {
+   "case": "dna/codons0",
+   "d": 8,
+   "loss": 2.599280436696176,
+   "amino": {
+    "purity": 100.0,
+    "spread": 0.0,
+    "random": 5.348399246704331,
+    "chance": 4.681194511702986,
+    "gain": 94.65160075329567,
+    "passes": true
+   }
+  },
+  {
+   "case": "dna/codons0",
+   "d": 16,
+   "loss": 2.5781738067136097,
+   "amino": {
+    "purity": 100.0,
+    "spread": 0.0,
+    "random": 5.19774011299435,
+    "chance": 4.681194511702986,
+    "gain": 94.80225988700565,
+    "passes": true
+   }
+  },
+  {
+   "case": "dna/codons1",
+   "d": 2,
+   "loss": 2.69280712739218,
+   "amino": {
+    "purity": 4.632768361581921,
+    "spread": 3.0508474576271185,
+    "random": 5.499058380414312,
+    "chance": 4.401720212496837,
+    "gain": -0.866290018832391,
+    "passes": false
+   }
+  },
+  {
+   "case": "dna/codons1",
+   "d": 4,
+   "loss": 2.6712425707821823,
+   "amino": {
+    "purity": 3.559322033898305,
+    "spread": 3.785310734463277,
+    "random": 2.749529190207156,
+    "chance": 4.401720212496837,
+    "gain": 0.8097928436911488,
+    "passes": false
+   }
+  },
+  {
+   "case": "dna/codons1",
+   "d": 8,
+   "loss": 2.652543547336669,
+   "amino": {
+    "purity": 2.4482109227871938,
+    "spread": 1.0169491525423726,
+    "random": 5.047080979284369,
+    "chance": 4.401720212496837,
+    "gain": -2.5988700564971756,
+    "passes": false
+   }
+  },
+  {
+   "case": "dna/codons1",
+   "d": 16,
+   "loss": 2.641659217147026,
+   "amino": {
+    "purity": 6.47834274952919,
+    "spread": 0.6779661016949152,
+    "random": 5.19774011299435,
+    "chance": 4.401720212496837,
+    "gain": 1.28060263653484,
+    "passes": false
+   }
+  },
+  {
+   "case": "dna/codons2",
+   "d": 2,
+   "loss": 2.676819027668208,
+   "amino": {
+    "purity": 5.932203389830509,
+    "spread": 5.593220338983051,
+    "random": 5.499058380414312,
+    "chance": 4.468412942989214,
+    "gain": 0.4331450094161964,
+    "passes": false
+   }
+  },
+  {
+   "case": "dna/codons2",
+   "d": 4,
+   "loss": 2.6398917240672115,
+   "amino": {
+    "purity": 4.444444444444445,
+    "spread": 2.0338983050847457,
+    "random": 2.749529190207156,
+    "chance": 4.468412942989214,
+    "gain": 1.6949152542372885,
+    "passes": false
+   }
+  },
+  {
+   "case": "dna/codons2",
+   "d": 8,
+   "loss": 2.6120943819007008,
+   "amino": {
+    "purity": 3.6911487758945385,
+    "spread": 0.56497175141243,
+    "random": 5.235404896421845,
+    "chance": 4.468412942989214,
+    "gain": -1.5442561205273067,
+    "passes": false
+   }
+  },
+  {
+   "case": "dna/codons2",
+   "d": 16,
+   "loss": 2.596466637532839,
+   "amino": {
+    "purity": 3.050847457627119,
+    "spread": 0.6779661016949148,
+    "random": 5.19774011299435,
+    "chance": 4.468412942989214,
+    "gain": -2.1468926553672314,
+    "passes": false
+   }
+  },
+  {
+   "case": "dna/kmers",
+   "d": 2,
+   "loss": 2.5660761199838458,
+   "amino": {
+    "purity": 7.193973634651601,
+    "spread": 4.689265536723163,
+    "random": 5.838041431261771,
+    "chance": 4.681194511702986,
+    "gain": 1.3559322033898304,
+    "passes": false
+   }
+  },
+  {
+   "case": "dna/kmers",
+   "d": 4,
+   "loss": 2.3640798346694707,
+   "amino": {
+    "purity": 4.143126177024482,
+    "spread": 2.0338983050847452,
+    "random": 2.749529190207156,
+    "chance": 4.681194511702986,
+    "gain": 1.3935969868173257,
+    "passes": false
+   }
+  },
+  {
+   "case": "dna/kmers",
+   "d": 8,
+   "loss": 2.1875535549787273,
+   "amino": {
+    "purity": 10.56497175141243,
+    "spread": 4.576271186440676,
+    "random": 5.348399246704331,
+    "chance": 4.681194511702986,
+    "gain": 5.2165725047080995,
+    "passes": false
+   }
+  },
+  {
+   "case": "dna/kmers",
+   "d": 16,
+   "loss": 1.9640105105855348,
+   "amino": {
+    "purity": 14.350282485875704,
+    "spread": 6.666666666666668,
+    "random": 5.19774011299435,
+    "chance": 4.681194511702986,
+    "gain": 9.152542372881353,
+    "passes": false
+   }
+  },
+  {
+   "case": "text/bpe",
+   "d": 2,
+   "loss": 2.660997324321465,
+   "category": {
+    "purity": 28.267973856209153,
+    "spread": 7.107843137254896,
+    "random": 16.802832244008712,
+    "chance": 17.52577319587629,
+    "gain": 11.46514161220044,
+    "passes": false
+   },
+   "triple": {
+    "purity": 40.97222222222222,
+    "spread": 20.83333333333333,
+    "random": 2.3148148148148144,
+    "chance": 2.0618556701030926,
+    "gain": 38.657407407407405,
+    "passes": true
+   }
+  },
+  {
+   "case": "text/bpe",
+   "d": 4,
+   "loss": 2.6179409782379266,
+   "category": {
+    "purity": 35.53921568627451,
+    "spread": 9.803921568627459,
+    "random": 16.666666666666668,
+    "chance": 17.52577319587629,
+    "gain": 18.872549019607842,
+    "passes": false
+   },
+   "triple": {
+    "purity": 100.0,
+    "spread": 0.0,
+    "random": 2.3148148148148144,
+    "chance": 2.0618556701030926,
+    "gain": 97.68518518518519,
+    "passes": true
+   }
+  },
+  {
+   "case": "text/bpe",
+   "d": 8,
+   "loss": 2.5507493303073487,
+   "category": {
+    "purity": 74.29193899782136,
+    "spread": 3.676470588235304,
+    "random": 16.503267973856207,
+    "chance": 17.52577319587629,
+    "gain": 57.78867102396515,
+    "passes": true
+   },
+   "triple": {
+    "purity": 100.0,
+    "spread": 0.0,
+    "random": 4.166666666666667,
+    "chance": 2.0618556701030926,
+    "gain": 95.83333333333333,
+    "passes": true
+   }
+  },
+  {
+   "case": "text/bpe",
+   "d": 16,
+   "loss": 2.539121664777294,
+   "category": {
+    "purity": 82.1078431372549,
+    "spread": 0.16339869281044628,
+    "random": 17.674291938997825,
+    "chance": 17.52577319587629,
+    "gain": 64.43355119825708,
+    "passes": true
+   },
+   "triple": {
+    "purity": 100.0,
+    "spread": 0.0,
+    "random": 1.6203703703703702,
+    "chance": 2.0618556701030926,
+    "gain": 98.37962962962963,
+    "passes": true
+   }
+  },
+  {
+   "case": "text/bpe_half",
+   "d": 2,
+   "loss": 2.6476862683012468,
+   "category": {
+    "purity": 13.071895424836603,
+    "spread": 6.372549019607844,
+    "random": 2.4509803921568625,
+    "chance": 2.6244343891402715,
+    "gain": 10.62091503267974,
+    "passes": false
+   },
+   "triple": {
+    "purity": 13.333333333333334,
+    "spread": 10.0,
+    "random": 0.0,
+    "chance": 1.2307692307692308,
+    "gain": 13.333333333333334,
+    "passes": false
+   }
+  },
+  {
+   "case": "text/bpe_half",
+   "d": 4,
+   "loss": 2.604269730744221,
+   "category": {
+    "purity": 27.450980392156865,
+    "spread": 2.9411764705882355,
+    "random": 0.0,
+    "chance": 2.6244343891402715,
+    "gain": 27.450980392156865,
+    "passes": false
+   },
+   "triple": {
+    "purity": 93.33333333333333,
+    "spread": 20.0,
+    "random": 0.0,
+    "chance": 1.2307692307692308,
+    "gain": 93.33333333333333,
+    "passes": true
+   }
+  },
+  {
+   "case": "text/bpe_half",
+   "d": 8,
+   "loss": 2.5487787983362047,
+   "category": {
+    "purity": 30.555555555555554,
+    "spread": 4.4117647058823515,
+    "random": 3.26797385620915,
+    "chance": 2.6244343891402715,
+    "gain": 27.287581699346404,
+    "passes": false
+   },
+   "triple": {
+    "purity": 100.0,
+    "spread": 0.0,
+    "random": 10.0,
+    "chance": 1.2307692307692308,
+    "gain": 90.0,
+    "passes": true
+   }
+  },
+  {
+   "case": "text/bpe_half",
+   "d": 16,
+   "loss": 2.512020438317657,
+   "category": {
+    "purity": 44.607843137254896,
+    "spread": 5.882352941176471,
+    "random": 0.9803921568627451,
+    "chance": 2.6244343891402715,
+    "gain": 43.627450980392155,
+    "passes": true
+   },
+   "triple": {
+    "purity": 100.0,
+    "spread": 0.0,
+    "random": 0.0,
+    "chance": 1.2307692307692308,
+    "gain": 100.0,
+    "passes": true
+   }
+  },
+  {
+   "case": "text/words",
+   "d": 2,
+   "loss": 2.660299393002489,
+   "category": {
+    "purity": 30.827886710239653,
+    "spread": 11.029411764705877,
+    "random": 18.327886710239653,
+    "chance": 17.52577319587629,
+    "gain": 12.5,
+    "passes": false,
+    "ppmi_purity": 69.9346405228758
+   },
+   "triple": {
+    "purity": 31.944444444444443,
+    "spread": 8.33333333333334,
+    "random": 1.6203703703703702,
+    "chance": 2.0618556701030926,
+    "gain": 30.324074074074073,
+    "passes": true,
+    "ppmi_purity": 15.277777777777779
+   },
+   "procrustes": 0.24247024140533158
+  },
+  {
+   "case": "text/words",
+   "d": 4,
+   "loss": 2.6177856434174074,
+   "category": {
+    "purity": 37.60893246187364,
+    "spread": 7.8431372549019756,
+    "random": 18.001089324618736,
+    "chance": 17.52577319587629,
+    "gain": 19.607843137254907,
+    "passes": false,
+    "ppmi_purity": 100.0
+   },
+   "triple": {
+    "purity": 98.37962962962963,
+    "spread": 4.166666666666657,
+    "random": 2.3148148148148144,
+    "chance": 2.0618556701030926,
+    "gain": 96.06481481481482,
+    "passes": true,
+    "ppmi_purity": 19.444444444444446
+   },
+   "procrustes": 0.4845167035521592
+  },
+  {
+   "case": "text/words",
+   "d": 8,
+   "loss": 2.55006854842183,
+   "category": {
+    "purity": 72.65795206971677,
+    "spread": 9.80392156862743,
+    "random": 18.518518518518523,
+    "chance": 17.52577319587629,
+    "gain": 54.13943355119825,
+    "passes": true,
+    "ppmi_purity": 81.78104575163398
+   },
+   "triple": {
+    "purity": 100.0,
+    "spread": 0.0,
+    "random": 3.0092592592592595,
+    "chance": 2.0618556701030926,
+    "gain": 96.99074074074073,
+    "passes": true,
+    "ppmi_purity": 100.0
+   },
+   "procrustes": 0.8533130890666846
+  },
+  {
+   "case": "text/words",
+   "d": 16,
+   "loss": 2.5390839161290177,
+   "category": {
+    "purity": 82.59803921568626,
+    "spread": 2.4509803921568647,
+    "random": 17.29302832244009,
+    "chance": 17.52577319587629,
+    "gain": 65.30501089324616,
+    "passes": true,
+    "ppmi_purity": 49.18300653594772
+   },
+   "triple": {
+    "purity": 100.0,
+    "spread": 0.0,
+    "random": 2.5462962962962963,
+    "chance": 2.0618556701030926,
+    "gain": 97.45370370370371,
+    "passes": true,
+    "ppmi_purity": 100.0
+   },
+   "procrustes": 0.8549099045942968
+  }
+ ],
+ "seconds": 79.7
+}
