@@ -8,11 +8,15 @@
 // model computes. Prose is still the author's problem.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { idAdjacency, lookupCheck, offDiagonal, oneHotDistances, rowDistances, sampleTokens, spread, table } from "../src/model/act2";
+import { featuresAt, idAdjacency, lookupCheck, pcaAt, offDiagonal, oneHotDistances, rowDistances, sampleTokens, spread, table } from "../src/model/act2";
 import { agreement, groupSize, judge, neighbourhood, pretrained, tokenMap } from "../src/model/act3";
 import { DOMAIN_IDS, formatHash, parseHash, type Bounds, type DomainId } from "../src/state";
+import { project } from "../src/model/embed";
 import { isVocab as isVocabSnap } from "../src/model/snapshot";
-import type { VocabTokenization } from "../src/model/types";
+import type { VocabTokenization, WindowTokenization } from "../src/model/types";
+import type { AudioPayload } from "../src/view/tokens/audio";
+import type { ImagePayload } from "../src/view/tokens/image";
+import { TRUTH_LABEL } from "../src/view/tokens/names";
 import { byId } from "./load";
 
 const guide = readFileSync(new URL("../../WALKTHROUGH.md", import.meta.url), "utf8");
@@ -153,6 +157,28 @@ describe("WALKTHROUGH.md", () => {
     expect(neighbourhood(V, L, words.vocab.indexOf(" soprano"), 1).rows[0].similarity).toBeCloseTo(0.999, 3);
   });
 
+  it("says what the labelled streams hold", () => {
+    const clip = byId.get("audio")!.streams[0].payload as AudioPayload;
+    const inTen = clip.events.filter((ev) => ev.start === 9 * 1600).map((ev) => [ev.kind, String.fromCharCode(65 + ev.note)]);
+    expect(inTen).toEqual([["note", "F"], ["echo", "D"]]);
+    const sky = byId.get("image")!.streams[1].payload as ImagePayload;
+    expect(sky.objects[10]).toBe("star"); // patch 11
+    expect(sky.objects[9]).toBe("galaxy"); // patch 10
+    expect(sky.objects.flatMap((o, j) => (o === "star" ? [j + 1] : []))).toEqual([11, 14]);
+    expect(sky.objects.filter((o) => o === "cosmic ray").length).toBe(2);
+    expect(sky.seeing.toFixed(2)).toBe("1.56");
+  });
+
+  it("quotes the star's neighbours", () => {
+    const t = byId.get("image")!.tokenizations.find((x) => x.name === "patches8") as WindowTokenization;
+    const V = project(pcaAt(t, 8)!, Array.from({ length: t.n_tokens }, (_, j) => featuresAt(t, 1, j)));
+    const near = neighbourhood(V, null, 10, 3).rows;
+    expect(near.slice(0, 2).map((r) => r.index + 1)).toEqual([14, 10]);
+    expect(near[0].similarity).toBeCloseTo(0.874, 3);
+    expect(near[1].similarity).toBeCloseTo(0.742, 3);
+    expect(near[2].similarity).toBeLessThan(0.2);
+  });
+
   it("quotes the reading-frame figures that make its central point", () => {
     const at = (cut: string, d: number) => {
       const t = byId.get("dna")!.tokenizations.find((x) => x.name === cut) as VocabTokenization;
@@ -197,7 +223,7 @@ describe("WALKTHROUGH.md", () => {
     // can actually see: "Undo one merge" is only that button's aria-label, and
     // what is on it is "‹", so the guide says "‹".
     const flat = guide.replace(/\s+/g, " ");
-    for (const label of ["Merge →", "‹", "All merges", "Characters", "Load pre-trained", "Load random (seed 12345)", "Restore", "Step", "▶ Play clip"]) {
+    for (const label of ["Merge →", "‹", "All merges", "Characters", "Load pre-trained", "Load random (seed 12345)", "Restore", "Step", "▶ Play clip", "Best rotation", "As trained", ...Object.values(TRUTH_LABEL)]) {
       expect(flat, label).toContain(label);
     }
     // and the other way round: a panel's heading is not a control, so the guide

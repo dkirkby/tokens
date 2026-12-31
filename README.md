@@ -76,7 +76,10 @@ together.
 Common: `id`, `title`, `kind`, `summary`, `streams`, `tokenizations`.
 
 A **stream** has an `id` and a `payload`: the characters for text and DNA, `{wav,
-sample_rate, samples}` for audio, `{pixels}` (asinh-stretched, 32×32) for image. DNA
+sample_rate, samples, events}` for audio, `{pixels, sharp, objects, seeing}` for image, where
+`pixels` are 32×32 and asinh-stretched. `events`, `sharp`, `objects` and `seeing` are what the
+generator knows and the tokens do not: each note and echo with its start in samples, the same
+field with no noise and almost no blur, the object in each 8×8 cell, and the real blur. DNA
 streams also carry `amino_acids`, one per codon, `-1` for the start and stop.
 
 A **tokenization** is one of two kinds.

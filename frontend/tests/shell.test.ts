@@ -17,6 +17,7 @@ import {
   type State,
 } from "../src/state";
 import { grayLevels } from "../src/view/tokens/image";
+import { lowInCell, objectText, type ImagePayload } from "../src/view/tokens/image";
 import { spanRows, tokenAt } from "../src/view/tokens/sequence";
 import { shippedCut } from "../src/model/act1";
 import { byId, domains, manifest, readBytes } from "./load";
@@ -181,5 +182,17 @@ describe("what the strip draws", () => {
     const listed = Object.keys(manifest.files).filter((f) => f.endsWith(".wav"));
     const used = byId.get("audio")!.streams.map((s) => (s.payload as { wav: string }).wav);
     expect(listed.sort()).toEqual(used.sort());
+  });
+});
+
+describe("the labelled sky", () => {
+  const fields = byId.get("image")!.streams.map((s) => s.payload as ImagePayload);
+  it("counts its objects in words", () => {
+    expect(objectText(fields[1])).toBe("9 galaxies, 2 cosmic rays, 2 stars");
+  });
+  it("moves a name only off a cosmic ray", () => {
+    const low = fields.flatMap((p) => p.objects.filter((_, j) => lowInCell(p, j)));
+    expect(low.length).toBeGreaterThan(0);
+    expect(new Set(low)).toEqual(new Set(["cosmic ray"]));
   });
 });

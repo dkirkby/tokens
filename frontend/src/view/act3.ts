@@ -32,6 +32,7 @@ import {
   groupSize,
   hasLearned,
   isScored,
+  rowAgreement,
   judge,
   neighbourhood,
   pretrained,
@@ -40,6 +41,7 @@ import {
   step,
   stops,
   tokenMap,
+  type Agreement,
   type Judgement,
   type Neighbourhood,
   type TokenMap,
@@ -51,7 +53,7 @@ import type { Domain, Groups, Matrix, Tokenization, VocabTokenization, WindowTok
 import type { DomainId, State, Store } from "../state";
 import { em, fmt, h, s } from "./dom";
 import { heatmap, SHADE_NOTE } from "./matrix";
-import { plural, tokenNoun } from "./tokens/names";
+import { plural, tokenNoun, TRUTH_LABEL } from "./tokens/names";
 
 const MAP_W = 300;
 const MAP_H = 230;
@@ -424,7 +426,7 @@ export function mountAct3(bodies: HTMLElement[], cards: HTMLElement, store: Stor
         : h(
             "p",
             { class: "panel-note" },
-            `These ${plural(tokenNoun(d, st.cut))} have no groups to recover — nothing here was labelled, and nothing was learned. ` +
+            `These ${plural(tokenNoun(d, st.cut))} have no groups to recover, because nothing here was learned. ` +
               "They are where the corpus's own two biggest directions put them, and that is already enough for near to mean something.",
           ),
     );
@@ -528,8 +530,9 @@ export function mountAct3(bodies: HTMLElement[], cards: HTMLElement, store: Stor
         h(
           "p",
           { class: "panel-sub" },
-          `There is no group to score this against: a ${noun} belongs to no category anyone wrote down, so there is no purity number here — ` +
-            "and no gate was run on this domain for the same reason.",
+          "There is no purity number here. Purity asks whether training found groups it was never told about, and on this route nothing was trained. " +
+            `The program that made this stream does know what is in it: press “${TRUTH_LABEL[d.kind === "audio" ? "audio" : "image"]}” under the stream, ` +
+            `then select one ${noun} after another and see where each kind lands on the map.`,
         ),
       );
     }
@@ -596,6 +599,49 @@ export function mountAct3(bodies: HTMLElement[], cards: HTMLElement, store: Stor
 
   // ---- the two cards -------------------------------------------------------
 
+  /** Whether the agreement card shows skip-gram's table turned to match. */
+  let turned = false;
+
+  /** The two tables, a switch that turns one onto the other, and how well they
+   *  agree as shown. Changed in place, so the button keeps the focus. */
+  const rotationSwitch = (agree: Agreement, i: number): HTMLElement[] => {
+    const left = h("div", {});
+    const score = h("p", { class: "panel-note agree-score", "aria-live": "polite" });
+    const options = [false, true].map((on) => {
+      const b = h("button", { type: "button", class: "seg" }, on ? "Best rotation" : "As trained");
+      b.addEventListener("click", () => {
+        turned = on;
+        show();
+      });
+      return b;
+    });
+    const show = () => {
+      const table = turned ? agree.turned : agree.trained;
+      options.forEach((b, k) => b.setAttribute("aria-pressed", String(turned === (k === 1))));
+      left.replaceChildren(
+        h("p", { class: "panel-sub" }, turned ? "skip-gram, rotated" : "skip-gram"),
+        heatmap(table, i, `id ${i}`, "row"),
+      );
+      score.replaceChildren(
+        "Average cosine between matching rows, as shown: ",
+        h("strong", {}, fmt(rowAgreement(table, agree.ppmi), 3)),
+        ".",
+      );
+    };
+    show();
+    return [
+      h(
+        "div",
+        { class: "d-row" },
+        h("span", { class: "control-label" }, "skip-gram table"),
+        h("div", { class: "seg-group", role: "group", "aria-label": "Rotation of the skip-gram table" }, ...options),
+      ),
+      h("div", { class: "two-tables" }, left, h("div", {}, h("p", { class: "panel-sub" }, "PPMI + SVD"), heatmap(agree.ppmi, i, `id ${i}`, "row"))),
+      score,
+      h("p", { class: "panel-sub" }, `Both tables are drawn with the mean of each column taken out, which is how they are compared. ${SHADE_NOTE}`),
+    ];
+  };
+
   const buildCards = (st: State, d: Domain, tok: Tokenization): void => {
     const dimension = dim(st, tok);
     const out: HTMLElement[] = [];
@@ -613,12 +659,7 @@ export function mountAct3(bodies: HTMLElement[], cards: HTMLElement, store: Stor
             `The attention explorer builds its text vectors from a co-occurrence count — PPMI, then an SVD — not by gradient descent. ` +
               "Skip-gram with negative sampling is known to factorize a shifted version of that same matrix, so the two should land in the same place up to a rotation.",
           ),
-          h(
-            "div",
-            { class: "two-tables" },
-            h("div", {}, h("p", { class: "panel-sub" }, "skip-gram"), heatmap(agree.trained, null, "", "row")),
-            h("div", {}, h("p", { class: "panel-sub" }, "PPMI + SVD"), heatmap(agree.ppmi, null, "", "row")),
-          ),
+          ...rotationSwitch(agree, selectedId(st, tok as VocabTokenization)),
           h(
             "p",
             { class: "panel-note" },

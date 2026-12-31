@@ -177,8 +177,21 @@ In **Audio** the cuts are frame lengths: 100 ms (32 tokens), 200 ms (16), 400 ms
 Press **▶ Play clip**, then click a frame in the waveform and press **▶ Play selected
 frame**.
 
+Now press **Label notes and echoes**. Each letter is one note: filled where it starts, dashed
+where its echo lands. Frame 10 holds two things at once, note F and the echo of note D. The
+cut does not know that. It puts both in one token.
+
 In **Image** they are patch sizes: 4×4 pixels (64 tokens), 8×8 (16), 16×16 (4). Click a
-patch in the image to select it.
+patch in the image to select it. Then go to stream 2:
+
+<https://dkirkby.github.io/tokens/#act1/image/s2/t11>
+
+What is in patch 11? Decide, then press **Perfect seeing, with labels**. The same objects are
+drawn with no noise and almost no blur, each with its name. Patch 11 is a star. Its neighbour
+patch 10 looks much the same, and is a small galaxy. The air blurs every star in this field to
+a width of 1.56 pixels, which is what makes the two hard to tell apart. The two cosmic rays
+stay sharp in the real image, because they hit the camera itself. The tokens are always cut
+from the real image, not this one.
 
 Notice what the summary line does *not* say: there is no vocabulary size, because
 there is no vocabulary. A frame of sound is not an entry in a list; it is a piece of
@@ -464,22 +477,30 @@ arrangement and still look nothing alike. **Procrustes similarity** turns one ta
 mirrors it) to match the other as well as it can, and only then compares them: the average
 cosine between the two rows of each token.
 
-At $d = 8$ the two tables score **0.144** compared as they stand, and **0.889** after the
-best rotation. They agree, as the theory says they should once there is room to.
+Try it. The two tables start out looking unrelated, and score **0.144** at $d = 8$. Press
+**Best rotation** and the skip-gram table is redrawn to match: the same blocks appear in the
+same places, and the score is **0.889**. No token has moved relative to any other. Press
+**As trained** to turn it back. They agree, as the theory says they should once there is room to.
 
 This embedding is the one the attention explorer goes on to attend over.
 
 ### Step 10: the route with nothing to learn
 
-<https://dkirkby.github.io/tokens/#act3/image/s1/t1>
+<https://dkirkby.github.io/tokens/#act3/image/s2/t11>
 
 In Image, Act 3 has almost nothing in it. There is no table to load, edit or step. A
 patch has no id and no row of its own: it is projected, the same way every time, by a
 matrix fitted before any of these streams existed. Gradient descent never saw this
 domain.
 
-There is no purity figure either, and the panel explains why: a patch belongs to no
-category anyone wrote down, so there is nothing to score it against.
+There is no purity figure either, and the panel explains why. Purity asks whether training
+found groups it was never told about, and here nothing was trained.
+
+But the neighbours are worth reading. This is patch 11 again, the star. Press **Perfect
+seeing, with labels** and check who is near it. The nearest is patch 14, at **0.874**, which
+is the only other star. Then comes patch 10, at **0.742**, the small galaxy that looked like
+one. Nothing else is above 0.2. No one told the projection what a star is. Patches that look
+alike have similar pixels, so they get similar vectors.
 
 Which is the difference the two routes really make. A vocabulary has to be *told* what
 its tokens mean. Measurements already carry it — and the map beside this panel needs no
@@ -527,6 +548,7 @@ flowchart LR
 | Only the table is stored | Act 3, provenance and Step |
 | The cut comes first | Act 3, the reading-frame card |
 | One row serves every sense of a word | Act 3, `ring` in streams 2 and 3 |
+| Measurements put like with like, untrained | Act 3, the two stars |
 | Two routes, one embedding | Act 3, Procrustes 0.889 |
 
 ### Questions to take away

@@ -141,6 +141,28 @@ def display_image():
     return astro_mod.generate(DISPLAY_STREAMS, np.random.default_rng([1000, DISPLAY_SEED]), payload=True)
 
 
+# A point of light at the centre of a patch falls where four pixels meet, so a
+# perfect image gives each a quarter of it. A Gaussian of half a pixel does that to
+# within 6%; any narrower and the generator, which samples it at pixel centres,
+# starts to lose the star.
+SHARP_SEEING = 0.5
+
+
+def display_image_sharp():
+    """The same objects as `display_image` with no noise and almost no blur.
+
+    The seed is the same and the generator draws the same random numbers whatever
+    their scale, so only the blur and the noise differ. Its two constants are set
+    from outside because the file is vendored and must stay as ../attention has it.
+    """
+    keep = astro_mod.SEEING, astro_mod.NOISE
+    astro_mod.SEEING, astro_mod.NOISE = (SHARP_SEEING, SHARP_SEEING), 0.0
+    try:
+        return display_image()
+    finally:
+        astro_mod.SEEING, astro_mod.NOISE = keep
+
+
 # ---- the continuous domains ---------------------------------------------------
 
 

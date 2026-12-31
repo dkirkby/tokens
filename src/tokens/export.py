@@ -212,6 +212,26 @@ def dna_json(stage0: dict) -> dict:
     }
 
 
+def _audio_events(onset_of: np.ndarray, echo_of: np.ndarray) -> list[dict]:
+    """What the generator put in one clip, in the order it is heard. Notes are
+    numbered by when they start; an echo carries its note's number, and one that
+    would fall after the end of the clip is not there."""
+    order = [int(j) for j in onset_of if j >= 0]
+    return [
+        {"kind": kind, "note": order.index(int(j)), "start": frame * echoes_mod.SLOT, "length": echoes_mod.SLOT}
+        for frame in range(echoes_mod.N_FRAMES)
+        for kind, j in (("note", onset_of[frame]), ("echo", echo_of[frame]))
+        if j >= 0
+    ]
+
+
+def _image_objects(kind: np.ndarray, label: int) -> list[str | None]:
+    """What the generator put in each 8x8 cell. ../attention's faint target is an
+    ordinary star or galaxy here, where nothing is being classified."""
+    names = {astro_mod.EMPTY: None, astro_mod.STAR: "star", astro_mod.GALAXY: "galaxy", astro_mod.COSMIC: "cosmic ray"}
+    return [names[int(k)] if k != astro_mod.TARGET else astro_mod.SPEC.classes[label] for k in kind]
+
+
 def audio_json(audio_dir: Path) -> dict:
     batch = train_mod.display_audio()
     waves = batch.extra["wave"]
@@ -227,7 +247,13 @@ def audio_json(audio_dir: Path) -> dict:
             w.setsampwidth(2)
             w.setframerate(echoes_mod.SR)
             w.writeframes(pcm.tobytes())
-        streams.append({"id": f"s{i + 1}", "payload": {"wav": f"audio/{name}", "sample_rate": echoes_mod.SR, "samples": int(waves.shape[1])}})
+        payload = {
+            "wav": f"audio/{name}",
+            "sample_rate": echoes_mod.SR,
+            "samples": int(waves.shape[1]),
+            "events": _audio_events(batch.extra["onset_of"][i], batch.extra["echo_of"][i]),
+        }
+        streams.append({"id": f"s{i + 1}", "payload": payload})
     return {
         "id": "audio",
         "title": "Audio",
@@ -241,6 +267,9 @@ def audio_json(audio_dir: Path) -> dict:
 def image_json() -> dict:
     batch = train_mod.display_image()
     images = np.stack([astro_mod.image(p) for p in batch.extra["pixels"]])
+    sharp = train_mod.display_image_sharp()
+    assert (sharp.extra["kind"] == batch.extra["kind"]).all() and (sharp.label == batch.label).all()
+    sharp_images = np.stack([astro_mod.image(p) for p in sharp.extra["pixels"]])
     cutlist = train_mod.image_cuts(images)
     train_images = train_mod.training_images()
     out = {
@@ -251,7 +280,15 @@ def image_json() -> dict:
         "image_size": windows.IMAGE_SIZE,
         "stretch": astro_mod.STRETCH,
         "streams": [
-            {"id": f"s{i + 1}", "payload": {"pixels": r6(np.arcsinh(images[i] / astro_mod.STRETCH))}}
+            {
+                "id": f"s{i + 1}",
+                "payload": {
+                    "pixels": r6(np.arcsinh(images[i] / astro_mod.STRETCH)),
+                    "sharp": r6(np.arcsinh(sharp_images[i] / astro_mod.STRETCH)),
+                    "objects": _image_objects(batch.extra["kind"][i], int(batch.label[i])),
+                    "seeing": round(float(batch.extra["seeing"][i]), 3),
+                },
+            }
             for i in range(len(images))
         ],
         "tokenizations": [],

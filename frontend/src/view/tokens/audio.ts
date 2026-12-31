@@ -16,6 +16,8 @@ export interface AudioPayload {
   wav: string;
   sample_rate: number;
   samples: number;
+  /** What the generator put in the clip. An echo carries its note's number. */
+  events: { kind: "note" | "echo"; note: number; start: number; length: number }[];
 }
 
 const cache = new Map<string, Promise<Pcm>>();
@@ -32,6 +34,41 @@ export function loadPcm(pay: AudioPayload): Promise<Pcm> {
     cache.set(pay.wav, p);
   }
   return p;
+}
+
+/** A note's name on screen: A for the first one heard. */
+export const noteName = (note: number): string => String.fromCharCode(65 + note);
+
+/** Two rows under the waveform: where each note starts, and where its echo lands.
+ *  In rows, because a frame can hold one note and the echo of another. */
+export function eventRows(pay: AudioPayload): HTMLElement {
+  const row = (kind: "note" | "echo") =>
+    h(
+      "div",
+      { class: "event-row" },
+      ...pay.events
+        .filter((ev) => ev.kind === kind)
+        .map((ev) => {
+          const name = kind === "note" ? `note ${noteName(ev.note)}` : `echo of note ${noteName(ev.note)}`;
+          return h(
+            "span",
+            {
+              class: `event event-${kind}`,
+              style: `left:${(100 * ev.start) / pay.samples}%;width:${(100 * ev.length) / pay.samples}%`,
+              title: `${name}, at ${(ev.start / pay.sample_rate).toFixed(1)} s`,
+            },
+            h("span", { class: "event-tag" }, noteName(ev.note)),
+          );
+        }),
+    );
+  return h("div", { class: "event-rows", "aria-hidden": "true" }, row("note"), row("echo"));
+}
+
+/** The same two rows in words. */
+export function eventText(pay: AudioPayload): string {
+  const at = (kind: "note" | "echo") =>
+    pay.events.filter((ev) => ev.kind === kind).map((ev) => `${noteName(ev.note)} at ${(ev.start / pay.sample_rate).toFixed(1)} s`).join(", ");
+  return `Notes: ${at("note")}. Echoes: ${at("echo")}.`;
 }
 
 /** The waveform as one SVG path of min/max columns. */

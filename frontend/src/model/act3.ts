@@ -13,7 +13,7 @@
 // Nothing here touches the DOM.
 
 import { cosineOf, purity as purityOf, chancePurity } from "./embed";
-import { columnMeans, map2 } from "./pca";
+import { centred, map2, turnOnto } from "./pca";
 import { takeStep } from "./skipgram";
 import { isVocab } from "./snapshot";
 import type { Domain, Groups, Matrix, StepBatch, Tokenization, VocabTokenization } from "./types";
@@ -216,8 +216,11 @@ export function groupSize(labels: number[], label: number): number {
 
 // ---- the two cards below the panels ------------------------------------------
 
+/** Both tables with their column means out, which is how they are compared. */
 export interface Agreement {
   trained: Matrix;
+  /** `trained` after the best rotation onto `ppmi`. */
+  turned: Matrix;
   ppmi: Matrix;
   /** The same mean cosine with neither table turned: what Procrustes improves on. */
   asIs: number;
@@ -231,17 +234,13 @@ export function agreement(tok: Tokenization, d: number): Agreement | null {
   const trained = e?.trained[String(d)];
   const ppmi = e?.ppmi?.[String(d)];
   const proc = e?.procrustes?.[String(d)];
-  return trained && ppmi && proc !== undefined ? { trained, ppmi, asIs: rowAgreement(trained, ppmi), procrustes: proc } : null;
+  if (!trained || !ppmi || proc === undefined) return null;
+  const [a, b] = [centred(trained), centred(ppmi)];
+  return { trained: a, turned: turnOnto(a, b), ppmi: b, asIs: rowAgreement(a, b), procrustes: proc };
 }
 
-/** Mean cosine between corresponding rows, each table centred first, as
- *  embed.procrustes_similarity does before it looks for a rotation. */
-export function rowAgreement(A: Matrix, B: Matrix): number {
-  const centre = (M: Matrix): Matrix => {
-    const mean = columnMeans(M);
-    return M.map((r) => r.map((x, j) => x - mean[j]));
-  };
-  const [a, b] = [centre(A), centre(B)];
+/** Mean cosine between corresponding rows of two centred tables. */
+export function rowAgreement(a: Matrix, b: Matrix): number {
   return a.reduce((sum, r, i) => sum + cosineOf(r, b[i]), 0) / a.length;
 }
 

@@ -12,6 +12,7 @@ import {
   CURVE_FLOOR,
   curveShare,
   isScored,
+  rowAgreement,
   describeProvenance,
   editCell,
   frameProof,
@@ -352,5 +353,18 @@ describe("a token purity leaves out", () => {
     const codons = labels("dna", "codons", "amino");
     for (const c of ["ATG", "TGG", "TAA"]) expect(isScored(codons.L, codons.t.vocab.indexOf(c)), c).toBe(false);
     expect(isScored(codons.L, codons.t.vocab.indexOf("CGC"))).toBe(true);
+  });
+});
+
+describe("the rotation switch", () => {
+  const words = byId.get("text")!.tokenizations.find((t) => t.name === "words") as VocabTokenization;
+  it.each([2, 4, 8, 16])("turning the table here reaches the agreement numpy found, d = %i", (d) => {
+    const a = agreement(words, d)!;
+    expect(rowAgreement(a.turned, a.ppmi)).toBeCloseTo(a.procrustes, 5);
+  });
+  it("moves no token relative to another", () => {
+    const a = agreement(words, 8)!;
+    const dist = (M: number[][], i: number, j: number) => Math.hypot(...M[i].map((x, k) => x - M[j][k]));
+    for (const [i, j] of [[18, 19], [5, 70], [0, 97]]) expect(dist(a.turned, i, j)).toBeCloseTo(dist(a.trained, i, j), 9);
   });
 });

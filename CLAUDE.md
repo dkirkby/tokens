@@ -124,6 +124,9 @@ three together.
   affordance: Acts 2 and 3 need the vocabulary and table that exist only at the shipped
   stop. **d is Act 3's control**, held per cut in that view; Act 2 fixes d = 8, the
   largest stop every domain has.
+- **The label switches show what the generator knows, and never touch the tokens.** The
+  sharp sky (`payload.sharp`) is for looking at only; every feature comes from
+  `payload.pixels`. Their state lives in `Strip`, not the hash.
 - **Act 3's tables are per cut and per session**; Acts 1 and 2 always show what shipped.
   Provenance follows nnintro's wording. `Restore` returns to what was *loaded*, not to
   the pre-trained table.

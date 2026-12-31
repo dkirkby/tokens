@@ -120,3 +120,26 @@ function dot(a: Vector, b: Vector): number {
   for (let i = 0; i < a.length; i++) s += a[i] * b[i];
   return s;
 }
+
+/** Each column with its mean taken out. */
+export function centred(M: Matrix): Matrix {
+  const mean = columnMeans(M);
+  return M.map((r) => r.map((x, j) => x - mean[j]));
+}
+
+/**
+ * A turned, or turned and mirrored, to match B as well as it can be: the
+ * Procrustes solution embed.procrustes_similarity finds with numpy's SVD.
+ *
+ * With AᵀB = UΣVᵀ the best orthogonal matrix is UVᵀ, and V and Σ² are the
+ * eigenvectors and eigenvalues of (AᵀB)ᵀ(AᵀB), so the Jacobi routine is enough.
+ */
+export function turnOnto(A: Matrix, B: Matrix): Matrix {
+  const d = A[0].length;
+  const M: Matrix = Array.from({ length: d }, (_, i) => Array.from({ length: d }, (_, j) => A.reduce((t, r, k) => t + r[i] * B[k][j], 0)));
+  const MtM: Matrix = Array.from({ length: d }, (_, i) => Array.from({ length: d }, (_, j) => M.reduce((t, r) => t + r[i] * r[j], 0)));
+  const { values, vectors: V } = symmetricEigen(MtM);
+  const U: Matrix = M.map((r) => values.map((lam, k) => r.reduce((t, x, j) => t + x * V[j][k], 0) / Math.sqrt(lam)));
+  const R: Matrix = U.map((u) => V.map((v) => u.reduce((t, x, k) => t + x * v[k], 0)));
+  return A.map((r) => R[0].map((_, j) => r.reduce((t, x, i) => t + x * R[i][j], 0)));
+}

@@ -1,5 +1,6 @@
 """Stage 8: the two explanations the page gives in words, held to measurements,
-and the hand-written sentences, held to what the page says of them.
+and the hand-written sentences and the true contents of the audio and image streams,
+held to what the page says of them.
 
 Neither explanation can be computed in the browser: one needs the training corpus, the other
 the audio descriptors. The views state them without a number for that reason.
@@ -14,7 +15,7 @@ import numpy as np
 import pytest
 
 from tokens import corpus, embed, features, train
-from tokens.streams import echoes, text
+from tokens.streams import astro, echoes, text
 
 DATA = Path(__file__).resolve().parents[1] / "frontend" / "public" / "data"
 NEGATIVES = embed.SkipGramConfig().negatives
@@ -99,3 +100,50 @@ def test_the_sentences_cover_every_sense_and_repeat_one_word():
     senses = {s for t in train.DISPLAY_TEXT for a in text.AMBIGUOUS for s, c in enumerate(text.CUES[a]) if set(c) & set(t.split())}
     assert senses == set(range(text.N_SENSES))
     assert sum("ring" in t.split() for t in train.DISPLAY_TEXT) == 2
+
+
+def _payloads(domain: str) -> list[dict]:
+    return [s["payload"] for s in json.loads((DATA / f"{domain}.json").read_text())["streams"]]
+
+
+def test_the_sharp_sky_holds_the_same_objects():
+    real, sharp = train.display_image(), train.display_image_sharp()
+    assert (real.extra["kind"] == sharp.extra["kind"]).all() and (real.label == sharp.label).all()
+    assert (astro.SEEING, astro.NOISE) == ((0.6, 2.0), 1.0)  # put back as ../attention has them
+    # no noise: an empty patch is exactly empty, and a cosmic ray is one or two pixels
+    lit = (sharp.extra["pixels"] > 0).sum(-1)
+    assert (lit[real.extra["kind"] == astro.EMPTY] == 0).all()
+    assert set(lit[real.extra["kind"] == astro.COSMIC]) <= {1, 2}
+    # and the cosmic rays are the same, because nothing blurs them in the real image either
+    cosmic = real.extra["kind"] == astro.COSMIC
+    residual = real.extra["pixels"][cosmic] - sharp.extra["pixels"][cosmic]
+    assert np.abs(residual).max() < 6 * astro.NOISE
+
+
+def test_a_star_keeps_its_light_at_the_sharp_seeing():
+    s2 = np.array([train.SHARP_SEEING**2])
+    patch = astro._gaussians(np.array([1.0]), s2, np.zeros(1), s2)[0]
+    assert patch[3:5, 3:5].sum() > 0.93  # a quarter to each of the four middle pixels
+
+
+def test_the_shipped_labels_are_what_the_generator_drew():
+    batch = train.display_image()
+    for i, p in enumerate(_payloads("image")):
+        for name, kind in (("star", astro.STAR), ("galaxy", astro.GALAXY), ("cosmic ray", astro.COSMIC)):
+            want = set(np.flatnonzero(batch.extra["kind"][i] == kind))
+            if astro.SPEC.classes[batch.label[i]] == name:
+                want.add(int(batch.target[i]))
+            assert {j for j, o in enumerate(p["objects"]) if o == name} == want
+
+
+def test_notes_are_lettered_in_the_order_they_are_heard_and_echoes_follow():
+    waves = train.display_audio().extra["wave"]
+    for wave, p in zip(waves, _payloads("audio")):
+        notes = [ev for ev in p["events"] if ev["kind"] == "note"]
+        echo = [ev for ev in p["events"] if ev["kind"] == "echo"]
+        assert [ev["note"] for ev in notes] == list(range(len(notes)))
+        start = {ev["note"]: ev["start"] for ev in notes}
+        assert all(ev["start"] > start[ev["note"]] for ev in echo)
+        # every labelled frame sounds, and every other one is only noise
+        loud = (wave.reshape(echoes.N_FRAMES, -1) ** 2).mean(-1) > 4 * echoes.NOISE**2
+        assert set(np.flatnonzero(loud)) == {ev["start"] // echoes.SLOT for ev in p["events"]}

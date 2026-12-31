@@ -145,6 +145,8 @@ each piece. Both end as $n \times d$.
   whitened PCA that tool fits. At 0.2 s this *is* attention's audio $X$.
 - The trade-off has a physical floor: too short a frame cannot resolve pitch at all,
   and the view says so with a computed number rather than a claim.
+- A switch under the stream labels each note and its echo (Stage 8). It changes what is
+  drawn, never the tokens.
 
 ### 2.4 Image (continuous) — the sky field from `../attention`
 
@@ -153,6 +155,8 @@ each piece. Both end as $n \times d$.
 - Tokenization is **patch size**: 16×16, 8×8 and 4×4, giving $n$ = 4, 16 and 64. At 8×8
   this is attention's image $X$.
 - Features are `asinh(pixels / 10)`, as in `../attention`; the embedding is again PCA.
+- A switch shows the same field with no noise and almost no blur, each object named
+  (Stage 8). The tokens are still cut from the real image, and the view says so.
 - This domain makes the point that a 2-D stream is *flattened* into a sequence, and that
   the flattening throws the grid away — which is exactly what position encodings are
   for, named here as the next topic and not taught.
@@ -534,7 +538,10 @@ Run on the deployed site, or on `npm run dev` at <http://localhost:5173/tokens/>
         frame card shows all three frames with their chance rates.
   - [ ] A cut with no trained table (characters, bases, k-mers, BPE) says so and offers
         the cuts that have one, without changing the student's Act 1 choice.
-  - [ ] Text's agreement card shows both tables and the Procrustes number.
+  - [ ] Text's agreement card shows both tables and the Procrustes number, and Best
+        rotation redraws skip-gram's table and changes the score to match.
+- [ ] The label switches on Audio and Image keep their state across streams and Acts, and
+      a patch can still be clicked through its label.
 - [ ] Keyboard: tabs, the stream stepper, the cut switches, the d control, the rate
       segments, Step and the cell inputs are reachable and operable.
 - [ ] Nothing animates without a click, and reduced motion turns animation off.
@@ -557,7 +564,8 @@ Still to decide, before Stage 0:
 
 0. **Settled in Stage 0:** the text vocabulary is 98, not 61; BPE merges inside words;
    overlapping k-mers ship labelled as "not a cut"; audio and image have no gate, since
-   their embedding is a deterministic PCA with no groups to recover.
+   their embedding is a deterministic PCA with nothing trained to judge. (Their
+   contents *are* known, and Stage 8 shows them.)
 1. **Vendor or depend?** Copying three generators from `../attention` duplicates code
    that must stay in step, since this tool's audio and image embeddings are meant to
    *be* that tool's $X$. The alternative is a shared package both repositories pin.

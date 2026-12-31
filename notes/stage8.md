@@ -2,7 +2,7 @@
 
 31 December 2026. The instructor worked through `WALKTHROUGH.md` and wrote notes. The
 changes come in three groups. Group 1 is fixes, a selection color, and explanations that
-were missing; group 2 is readable sentences. Group 3 is not started.
+were missing; group 2 is readable sentences. Group 3 is three switches.
 
 # Group 1
 
@@ -123,7 +123,45 @@ everyday words, and ATG, the first codon of every DNA stream and the only one fo
 methionine. The panel now says why each is not scored, and says of an ambiguous word that
 its one row serves every sentence.
 
-# Still to do
+# Group 3
 
-- **Group 3:** toggles for the best rotation, for note and echo labels, and for the sky with
-  perfect seeing. The last makes "a patch belongs to no category anyone wrote down" false.
+Three switches, each drawn in place so that it keeps the keyboard focus. None is in the URL.
+
+## Best rotation
+
+The browser finds the rotation itself (`turnOnto` in `model/pca.ts`), from the eigenvectors
+the map already needs, and lands on numpy's Procrustes number to five decimals at every $d$.
+Both tables are now drawn with their column means out, because that is what is compared, and
+the selected token's row is marked in each. After the rotation the same blocks appear in the
+same places, which the number alone never showed.
+
+## Notes and echoes
+
+`payload.events` lists what the generator put in each clip. Notes are lettered in the order
+they are heard; an echo has its note's letter. They sit in two rows, because a frame can hold
+one note and the echo of another (frame 10 of stream 1 does). Echoes that would fall after the
+end of the clip are not there, and the page says so.
+
+## Perfect seeing, with labels
+
+- `display_image_sharp` runs the same seed with the noise off and the seeing at 0.5 pixels.
+  The generator draws the same random numbers whatever their scale, so the objects are
+  identical, which `publish` asserts.
+- Half a pixel, not zero: a star sits where four pixels meet, so a perfect image gives each a
+  quarter of its light, and a Gaussian of 0.5 does that to within 6%. At 0.3 more than half
+  the light falls between the pixel centres the generator samples.
+- A name moves to the top of its cell when the light is at the bottom, which in practice means
+  cosmic rays. It hid one in stream 2.
+- `../attention`'s faint target is labelled as the star or galaxy it is. Nothing is being
+  classified here.
+
+Act 3 said a patch "belongs to no category anyone wrote down". The labels make that false. The
+real reason there is no purity is that nothing was trained, and it says that now. The
+walkthrough uses the labels to show the untrained route working: in stream 2 the star's
+nearest patch is the only other star (0.874), then a compact galaxy (0.742), then nothing
+above 0.2.
+
+# Left open
+
+- `../attention` still marks its selection with the neutral glow, so the two tools differ.
+- Text's d = 2 curve has a cause beyond the one the page gives (Group 1).

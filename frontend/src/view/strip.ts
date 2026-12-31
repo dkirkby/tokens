@@ -17,11 +17,11 @@
 import { shippedCut, type Cut } from "../model/act1";
 import { isVocab, tokenization } from "../model/snapshot";
 import type { Domain, WindowTokenization } from "../model/types";
-import type { Act, Cause, State, Store } from "../state";
+import type { Act, Cause, DomainId, State, Store } from "../state";
 import { em, h, s } from "./dom";
-import { audioBackdrop, loadPcm, Player, wavePath, WAVE_H, WAVE_W, type AudioPayload } from "./tokens/audio";
-import { drawField, imageBackdrop, type ImagePayload } from "./tokens/image";
-import { plural, tokenNoun } from "./tokens/names";
+import { audioBackdrop, eventRows, eventText, loadPcm, Player, wavePath, WAVE_H, WAVE_W, type AudioPayload } from "./tokens/audio";
+import { drawField, imageBackdrop, objectLabels, objectText, type ImagePayload } from "./tokens/image";
+import { plural, tokenNoun, TRUTH_LABEL } from "./tokens/names";
 import { sequenceBackdrop, spanRows, tokenAt } from "./tokens/sequence";
 
 /** A cut an Act computed itself, with a key that changes when the cut does. */
@@ -67,6 +67,9 @@ export class Strip {
   private marks: (HTMLElement | SVGElement)[] = [];
   private chars: { el: HTMLElement; tokens: Set<number> }[] = [];
   private player = new Player();
+  /** The domains whose hidden answers are on show. Kept across streams and Acts,
+   *  but not in the hash, like Act 1's merge counter. */
+  private truth = new Set<DomainId>();
   private shown: string | null = null;
   private cutSources = new Map<Act, CutSource>();
 
@@ -143,7 +146,7 @@ export class Strip {
     const { n, starts, lengths, pieces } = cut;
     if (dom.kind === "text" || dom.kind === "dna") this.buildSequence(payload as string, starts, lengths, dom.kind);
     else if (dom.kind === "audio") this.buildAudio(dom, payload as AudioPayload, tok as WindowTokenization, cut);
-    else this.buildImage(payload as ImagePayload, tok as WindowTokenization, cut);
+    else this.buildImage(dom, payload as ImagePayload, tok as WindowTokenization, cut);
 
     const noun = tokenNoun(dom, st.cut);
     const ids = isVocab(tok) && pieces ? tok.streams[st.stream].ids : null;
@@ -222,6 +225,16 @@ export class Strip {
     const one = h("button", { type: "button", class: "play" }, `▶ Play selected ${tokenNoun(dom, tok.name)}`);
     this.controls.append(clip, one, status);
 
+    const rows = eventRows(pay);
+    el.append(rows);
+    this.truthSwitch(
+      dom,
+      TRUTH_LABEL.audio,
+      "Each letter is one note. Filled: the note starts here. Dashed: its echo, quieter, at the same pitch but without the overtones. " +
+        `An echo that would come after the end of the clip is missing. ${eventText(pay)}`,
+      (on) => (rows.hidden = !on),
+    );
+
     // the frame boundaries, in the waveform's own coordinates
     const marks = cut.starts.map((at, j) => {
       const x = (at / pay.samples) * WAVE_W;
@@ -259,9 +272,26 @@ export class Strip {
       });
   }
 
-  private buildImage(pay: ImagePayload, tok: WindowTokenization, cut: Cut): void {
+  /** A button that shows what the program that made this stream put in it. It
+   *  changes what is drawn over the stream and never the tokens. */
+  private truthSwitch(dom: Domain, label: string, note: string, apply: (on: boolean) => void): void {
+    const button = h("button", { type: "button", class: "truth" }, label);
+    const text = h("p", { class: "panel-sub truth-note" }, ...em(note));
+    const show = (on: boolean) => {
+      button.setAttribute("aria-pressed", String(on));
+      text.hidden = !on;
+      apply(on);
+    };
+    button.addEventListener("click", () => {
+      if (!this.truth.delete(dom.id)) this.truth.add(dom.id);
+      show(this.truth.has(dom.id));
+    });
+    this.controls.append(button, text);
+    show(this.truth.has(dom.id));
+  }
+
+  private buildImage(dom: Domain, pay: ImagePayload, tok: WindowTokenization, cut: Cut): void {
     const { el, canvas } = imageBackdrop();
-    drawField(canvas, pay);
     const [rows, cols] = tok.grid ?? [1, 1];
     const grid = h("div", { class: "patch-grid", style: `--cols:${cols};--rows:${rows}` });
     for (let j = 0; j < cut.n; j++) {
@@ -270,8 +300,20 @@ export class Strip {
       this.pick(cell, j);
       grid.append(cell);
     }
-    el.append(grid);
+    const labels = objectLabels(pay);
+    el.append(grid, labels);
     this.view.append(el);
+    this.truthSwitch(
+      dom,
+      TRUTH_LABEL.image,
+      `The same objects with no noise and almost no blur: ${objectText(pay)}. ` +
+        `In the real image the air blurs every point of light, here with a width (sigma) of ${pay.seeing.toFixed(2)} pixels. ` +
+        "Cosmic rays hit the camera itself, so they are never blurred. *The tokens are still cut from the blurred, noisy image.*",
+      (on) => {
+        labels.hidden = !on;
+        drawField(canvas, on ? pay.sharp : pay.pixels);
+      },
+    );
   }
 
   // ---- selection ---------------------------------------------------------

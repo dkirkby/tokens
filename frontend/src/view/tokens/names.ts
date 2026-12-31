@@ -36,3 +36,6 @@ export function tokenName(dom: Domain, cut: string, stream: number, j: number): 
   const id = tok.streams[stream].ids[j];
   return `${noun} ${j + 1}: “${tokenLabel(dom, cut, stream, j)}”, id ${id}`;
 }
+
+/** The button that shows what the program that made a stream put in it. */
+export const TRUTH_LABEL = { audio: "Label notes and echoes", image: "Perfect seeing, with labels" } as const;
