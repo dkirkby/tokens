@@ -52,6 +52,15 @@ describe("URL hash", () => {
     expect(parseHash("#act1/dna/s2/kmers/t5", bounds).cut).toBe("kmers");
   });
 
+  // PLAN §8's manual QA checklist asks the user to paste these. A renamed cut
+  // or a shortened stream would leave them pointing somewhere else in silence,
+  // and the checklist would quietly stop testing what it says it tests.
+  it("round-trips the hashes the QA checklist quotes", () => {
+    for (const h of ["#act1/dna/s2/codons1", "#act2/text/s1/bpe_half/t3", "#act3/image/s4/patches16/t3"]) {
+      expect(formatHash(parseHash(h, bounds))).toBe(h);
+    }
+  });
+
   it("leaves out the opening cut, and names any other", () => {
     for (const domain of DOMAIN_IDS) {
       expect(formatHash({ ...DEFAULT_STATE, domain, cut: OPENING_CUT[domain] })).not.toContain(OPENING_CUT[domain]);

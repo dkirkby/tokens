@@ -30,9 +30,10 @@ Three Acts, as tabs:
 uv sync                      # Python 3.12 environment from uv.lock
 uv run tokens gate           # Stage 0 check of every tokenization -> notes/stage0.json (~80 s)
 uv run tokens facts          # what the streams and tokenizations are, as numbers
-uv run tokens publish        # -> frontend/public/data (the committed snapshot) + frontend/tests/fixtures
+uv run tokens publish        # trains, then writes frontend/public/data (the committed
+                             #   snapshot) and frontend/tests/fixtures (~90 s)
 uv run tokens verify         # re-check the committed snapshot against itself
-uv run pytest                # pipeline tests, ~20 s
+uv run pytest                # pipeline tests, ~40 s
 
 cd frontend
 npm ci                       # a fresh `npm install` needs --legacy-peer-deps, as in ../attention
@@ -41,6 +42,10 @@ npm test                     # vitest: the browser's arithmetic against the PyTo
 npm run typecheck
 npm run build                # -> frontend/dist
 ```
+
+`publish` is reproducible: running it twice gives byte-identical files, so a diff of
+the snapshot shows only what really changed. `train.py` pins a single torch thread to
+make that true (`notes/stage5.md`).
 
 No linter or formatter, matching the siblings. **No automated browser tests**: check
 views by running the dev server and looking, in both themes.

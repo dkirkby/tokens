@@ -476,7 +476,64 @@ Commits only when the user asks.
   screen has learned the groups is measured (`hasLearned`), not assumed, because a
   random table beats chance by a point on text and a *trained* table does not beat it
   at all in DNA frames 1 and 2.
-- **Stage 6 — publish.** README schema, `CLAUDE.md`, `pages.yml`, manual QA checklist.
+- **Stage 6 — publish. Done.** README schema, `CLAUDE.md`, `pages.yml`, and the manual
+  QA checklist below (`notes/stage6.md`). Writing the docs corrected three things: there
+  is no `train` command (`publish` trains), the README's timings were stale, and the
+  checklist's image hash pointed at the seventh of four patches — now a test, since a
+  checklist that quotes state goes stale as quietly as a view that quotes a number.
+  Left for the user: the checklist, Pages set to "GitHub Actions", and the first push.
+
+### Manual QA checklist (run by the user)
+
+Run on the deployed site, or on `npm run dev` at <http://localhost:5173/tokens/>.
+
+- [ ] Each domain loads and its stream renders: the sentence, the bases, the waveform,
+      the sky field.
+  - [ ] Audio plays for the whole clip and for one frame, and the frame played is the
+        one selected.
+  - [ ] The sky image shows the asinh stretch, and a patch's grid in Act 2 matches the
+        patch highlighted in the stream.
+- [ ] Domain, stream, cut and token stay in sync across the three tabs, and the URL hash
+      restores a state on reload (try `#act1/dna/s2/codons1`, `#act2/text/s1/bpe_half/t3`,
+      `#act3/image/s4/patches16/t3`).
+- [ ] Light and dark themes: the two group hues stay distinguishable, selection is a
+      neutral glow and never a hue, and a negative number is hatched rather than
+      coloured.
+- [ ] Act 1:
+  - [ ] Every partition rebuilds the stream exactly — the reassembled line matches the
+        original for each one. k-mers are the exception and are marked as such.
+  - [ ] The Merge button walks the BPE curve; at 0 merges the pieces are characters and
+        at the last stop they are the words. On text the vocabulary peak is stated; on
+        DNA that sentence is absent, because its curve is monotone.
+  - [ ] The cost curve's axis is numbers-per-token for text and DNA, and what a token
+        covers for audio and image.
+  - [ ] k-mers say they are not a partition, the strip says "overlapping", and the
+        overlap is visible in the token row.
+- [ ] Act 2:
+  - [ ] A vocabulary cut is headed Ids / One-hot / The table; a window cut is headed
+        Measurements / Distances / The projection.
+  - [ ] Every one-hot distance is √2 and the table's distances are not, on the same four
+        tokens.
+  - [ ] The lookup check reports a difference of exactly 0.
+  - [ ] The id-order figures are stated both ways — how often neighbouring ids share a
+        group, and the chance rate.
+- [ ] Act 3:
+  - [ ] Editing a cell moves the map and the neighbours, and the provenance says how
+        many edits.
+  - [ ] Load random, then Step, lowers the shown loss at each of the three rates.
+  - [ ] Restore returns to what was *loaded*, not to the pre-trained table.
+  - [ ] The d control changes the table, the map and every purity figure; at $d = 2$ the
+        map says it is exact rather than a projection.
+  - [ ] The map's legend and the neighbours panel agree about the intruder, and the
+        panel's percentage is over the neighbourhood purity counts, not the six listed.
+  - [ ] On DNA frames 1 and 2 the panel says the *trained* table found nothing, and the
+        frame card shows all three frames with their chance rates.
+  - [ ] A cut with no trained table (characters, bases, k-mers, BPE) says so and offers
+        the cuts that have one, without changing the student's Act 1 choice.
+  - [ ] Text's agreement card shows both tables and the Procrustes number.
+- [ ] Keyboard: tabs, the stream stepper, the cut switches, the d control, the rate
+      segments, Step and the cell inputs are reachable and operable.
+- [ ] Nothing animates without a click, and reduced motion turns animation off.
 - **Stage 7 — walkthrough.** `WALKTHROUGH.md` as in `../attention`, plus the changes
   writing it shows are needed.
 
@@ -502,4 +559,4 @@ Still to decide, before Stage 0:
 3. **Whether Act 1 needs a fourth tokenizer for text** (bytes), which is what production
    LLMs actually fall back to, and which would make the character row less of a
    simplification.
-4. **The manual QA checklist** (§9 in `../attention/PLAN.md`), to be written at Stage 6.
+4. **Settled in Stage 6:** the manual QA checklist is written, in §8 above.
