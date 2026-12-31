@@ -11,6 +11,10 @@ interface Frame {
   title: string;
   question: string;
   panels: { title: string; stage?: number }[];
+  /** Whether the Act has a row of cards under its panels: Act 3 does, for the
+   *  agreement check and the frame proof, which are claims about the whole
+   *  domain rather than about the selected token. */
+  cards?: boolean;
   /** The bridge to what comes next: a sentence, and the Act it leads to, if any.
    *  Some bridges are not true of every domain — nothing is learned about a
    *  window of sound — so a domain may replace the sentence with its own. */
@@ -42,15 +46,22 @@ const FRAMES: Record<Act, Frame> = {
   3: {
     title: "Act 3 · What the embedding learns",
     question: "Nothing told it what these tokens mean. Why do the ones that keep the same company end up near each other?",
-    panels: [{ title: "The stream" }, { title: "The table", stage: 5 }, { title: "The map", stage: 5 }, { title: "Neighbours", stage: 5 }],
+    panels: [{ title: "The stream" }, { title: "The table" }, { title: "The map" }, { title: "Neighbours" }],
+    cards: true,
     next: { text: "Each token now has a vector, and no token knows about any other. Giving them context is what the attention explorer does next." },
   },
 };
 
 /** Builds the frames; returns each Act's panel bodies, in FRAMES order. */
-export function mountActs(shell: Shell, strip: Strip, store: Store): Record<Act, HTMLElement[]> {
+export interface ActFrame {
+  panels: HTMLElement[];
+  /** The row under the panels, empty unless the Act asked for one. */
+  cards: HTMLElement;
+}
+
+export function mountActs(shell: Shell, strip: Strip, store: Store): Record<Act, ActFrame> {
   const slots = {} as Record<Act, HTMLElement>;
-  const bodies = {} as Record<Act, HTMLElement[]>;
+  const bodies = {} as Record<Act, ActFrame>;
   const bridges = {} as Record<Act, HTMLElement>;
   for (const a of ACTS) {
     const f = FRAMES[a];
@@ -60,7 +71,8 @@ export function mountActs(shell: Shell, strip: Strip, store: Store): Record<Act,
       else if (p.stage) body.append(h("p", { class: "placeholder" }, `Built in Stage ${p.stage}.`));
       return h("article", { class: `panel${i === 0 ? " panel-strip" : ""}` }, h("h2", {}, p.title), body);
     });
-    bodies[a] = panels.map((el) => el.querySelector(".panel-body") as HTMLElement);
+    const cards = h("div", { class: "act-cards" });
+    bodies[a] = { panels: panels.map((el) => el.querySelector(".panel-body") as HTMLElement), cards };
     const go = f.next.act;
     const nextBtn = go
       ? h("button", { type: "button", class: "next-act" }, `Next: ${ACT_TITLES[go]} →`)
@@ -73,11 +85,10 @@ export function mountActs(shell: Shell, strip: Strip, store: Store): Record<Act,
       });
     const nextText = h("p", {}, f.next.text);
     bridges[a] = nextText;
-    shell.panels[a].append(
-      h("header", { class: "act-head" }, h("h2", {}, f.title), h("p", { class: "question" }, f.question)),
-      h("div", { class: `panels panels-act${a}` }, ...panels),
-      h("footer", { class: "act-next" }, nextText, nextBtn),
-    );
+    shell.panels[a].append(h("header", { class: "act-head" }, h("h2", {}, f.title), h("p", { class: "question" }, f.question)));
+    shell.panels[a].append(h("div", { class: `panels panels-act${a}` }, ...panels));
+    if (f.cards) shell.panels[a].append(cards);
+    shell.panels[a].append(h("footer", { class: "act-next" }, nextText, nextBtn));
   }
   const place = () => {
     const st = store.get();

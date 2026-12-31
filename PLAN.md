@@ -466,8 +466,16 @@ Commits only when the user asks.
   gets opposite answers. Id order turned out *not* to be arbitrary, so the Act measures
   how informative it is rather than claiming it is not; $d$ is fixed at 8 here, since
   the $d$ control is Act 3's. KaTeX was added, with the user's approval.
-- **Stage 5 — Act 3.** The editable table with provenance and Step, the map, neighbours
-  and purity, the agreement card, the frame proof.
+- **Stage 5 — Act 3. Done.** The editable table with provenance and Step, the map,
+  neighbours and purity, the agreement card, the frame proof (`notes/stage5.md`). One
+  pipeline change, and not a scientific one: `train.py` pins a single torch thread,
+  because summing thread-partial reductions in completion order made `publish`
+  irreproducible at the 1e-5 level and so hid real changes among fake ones. The map
+  colours two groups rather than all of them, for the reason Stage 2 gave; it reports
+  the variance it keeps, since at d = 8 it keeps about a third. Whether the table on
+  screen has learned the groups is measured (`hasLearned`), not assumed, because a
+  random table beats chance by a point on text and a *trained* table does not beat it
+  at all in DNA frames 1 and 2.
 - **Stage 6 — publish.** README schema, `CLAUDE.md`, `pages.yml`, manual QA checklist.
 - **Stage 7 — walkthrough.** `WALKTHROUGH.md` as in `../attention`, plus the changes
   writing it shows are needed.

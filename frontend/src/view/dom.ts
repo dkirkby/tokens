@@ -28,6 +28,17 @@ export function s<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Attrs = {
   return el;
 }
 
+/**
+ * Splits a sentence on *emphasis* into nodes, so a view can write it inline.
+ *
+ * The views are plain DOM and nothing renders markdown, so a sentence written
+ * with asterisks reaches the student with the asterisks in it. This is the one
+ * piece of markup the copy is allowed, and it is turned into an element here.
+ */
+export function em(text: string): (string | HTMLElement)[] {
+  return text.split(/\*([^*]+)\*/).map((part, i) => (i % 2 ? h("em", {}, part) : part));
+}
+
 /** A label with a subscript, e.g. X₃, as DOM rather than Unicode digits. */
 export function sub(base: string, index: string | number, cls?: string): HTMLSpanElement {
   return h("span", { class: cls }, base, h("sub", {}, String(index)));

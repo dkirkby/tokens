@@ -7,6 +7,7 @@ import type { Domain } from "./model/types";
 import { DOMAIN_IDS, formatHash, parseHash, Store, type Bounds, type DomainId } from "./state";
 import { mountAct1 } from "./view/act1";
 import { mountAct2 } from "./view/act2";
+import { mountAct3 } from "./view/act3";
 import { mountActs } from "./view/acts";
 import { buildShell } from "./view/shell";
 import { Strip } from "./view/strip";
@@ -31,8 +32,9 @@ loadSnapshot()
     const shell = buildShell(store, byId);
     const strip = new Strip(store, byId);
     const bodies = mountActs(shell, strip, store);
-    mountAct1(bodies[1][1], bodies[1][2], store, byId, strip);
-    mountAct2(bodies[2][1], bodies[2][2], bodies[2][3], store, byId);
+    mountAct1(bodies[1].panels[1], bodies[1].panels[2], store, byId, strip);
+    mountAct2(bodies[2].panels[1], bodies[2].panels[2], bodies[2].panels[3], store, byId);
+    mountAct3(bodies[3].panels.slice(1), bodies[3].cards, store, byId);
     root.replaceWith(shell.el);
 
     // The hash follows the state without adding history entries (a lecture

@@ -101,9 +101,10 @@ and DNA ships `genetic_code`.
 ### Golden fixtures
 
 `frontend/tests/fixtures/<domain>.golden.json` holds what the browser must reproduce:
-the BPE pieces at several merge counts, nearest neighbours and purity per dimension, the
-skip-gram loss and its gradient from PyTorch's autograd, the table after one step at
-each learning rate, and `X` for every window cut. `uv run tokens verify` re-derives all
+the BPE pieces at several merge counts, nearest neighbours and purity per dimension,
+Act 3's 2-D `map` of each table with the share of the variance it keeps, the skip-gram
+loss and its gradient from PyTorch's autograd, the table after one step at each learning
+rate, and `X` for every window cut. `uv run tokens verify` re-derives all
 of it from the snapshot alone, and `npm test` checks the browser against it.
 
 ## Deploy

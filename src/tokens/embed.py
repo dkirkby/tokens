@@ -161,6 +161,35 @@ class PCA:
         return (((feats - self.mean) / self.scale) @ self.components).astype(np.float32)
 
 
+def map2(table: np.ndarray) -> tuple[np.ndarray, float]:
+    """The tokens as a 2-D scatter, and the share of their variance it keeps.
+
+    Act 3's map (PLAN.md section 5.4). At d = 2 the plane *is* the embedding, so
+    nothing is projected and nothing is lost; above that it is the first two
+    principal components of the rows, and the fraction kept is shown with it.
+
+    An eigenvector is only defined up to its sign, and the browser fits this
+    same projection on a table the student may have edited. So the sign is
+    pinned the way scikit-learn pins it -- the largest-magnitude entry of each
+    component is made positive -- and the two implementations are comparable
+    coordinate for coordinate.
+    """
+    rows = np.asarray(table, dtype=np.float64)
+    centered = rows - rows.mean(0)
+    if rows.shape[1] <= 2:
+        return centered, 1.0
+    evals, evecs = np.linalg.eigh(np.cov(centered, rowvar=False))
+    order = np.argsort(evals)[::-1]
+    evals = evals[order]
+    comps = evecs[:, order[:2]].copy()
+    for j in range(comps.shape[1]):
+        if comps[np.argmax(np.abs(comps[:, j])), j] < 0:
+            comps[:, j] *= -1
+    total = float(evals.sum())
+    kept = float(evals[:2].sum()) / total if total > 1e-12 else 0.0
+    return centered @ comps, kept
+
+
 def random_table(vocab_size: int, d: int, seed: int) -> np.ndarray:
     """The baseline the gate measures against: a table nothing was learned into."""
     return (np.random.default_rng(seed).standard_normal((vocab_size, d)) * 0.1).astype(np.float32)

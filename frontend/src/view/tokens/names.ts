@@ -13,8 +13,9 @@ export function tokenNoun(dom: Domain, cut: string): string {
   return cut === "chars" ? "character" : cut === "words" ? "word" : "piece";
 }
 
-/** More than one of them. Only "patch" needs more than an s. */
+/** More than one of them: "patches", not "patchs"; "categories", not "categorys". */
 export function plural(noun: string): string {
+  if (/[^aeiou]y$/.test(noun)) return `${noun.slice(0, -1)}ies`;
   return /(ch|sh|s|x|z)$/.test(noun) ? `${noun}es` : `${noun}s`;
 }
 

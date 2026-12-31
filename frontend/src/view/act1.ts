@@ -26,7 +26,7 @@ import {
 import { isVocab, tokenization } from "../model/snapshot";
 import type { Domain } from "../model/types";
 import type { DomainId, State, Store } from "../state";
-import { fmt, h, s } from "./dom";
+import { em, fmt, h, s } from "./dom";
 import type { Strip } from "./strip";
 import { plural, tokenNoun } from "./tokens/names";
 
@@ -126,7 +126,7 @@ export function mountAct1(cards: HTMLElement, cost: HTMLElement, store: Store, d
           { type: "button", class: "cut-card", "aria-pressed": String(on) },
           h("span", { class: "cut-title" }, p.live ? `BPE, after ${k(st)} of ${total} merges` : t.title),
           h("span", { class: "cut-nums" }, `${fmt(p.tokens, p.tokens < 100 ? 1 : 0)} ${plural(noun)} · ${vocab}`),
-          h("span", { class: "cut-note" }, p.live ? bpeNote(d, k(st), total) : (TAKEAWAY[t.name] ?? t.note)),
+          h("span", { class: "cut-note" }, ...em(p.live ? bpeNote(d, k(st), total) : (TAKEAWAY[t.name] ?? t.note))),
         );
         card.addEventListener("click", () => store.set({ cut: t.name }));
         return card;

@@ -15,6 +15,19 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
+import torch
+
+# One thread, so that `publish` is reproducible.
+#
+# Seeding alone does not make it so: torch splits a reduction across threads
+# and sums the parts in whatever order they finish, so two runs of the same
+# seeded training differ in the last digit or two of float32 (measured at
+# 3.3e-5, notes/stage5.md). Every purity number came out identical, so nothing
+# about the science moved -- but a republish rewrote the whole snapshot, which
+# hides a real change among thousands of fake ones. These tensors are at most
+# 204 by 16, far too small for threading to pay: one thread is both exactly
+# reproducible and, measured, faster.
+torch.set_num_threads(1)
 
 from . import corpus as corpus_mod
 from .embed import PCA, SkipGramConfig, pairs, ppmi_svd, procrustes_similarity, purity, random_table, train_skipgram

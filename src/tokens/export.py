@@ -22,7 +22,7 @@ import torch
 
 from . import corpus as corpus_mod
 from . import train as train_mod
-from .embed import PCA, chance_purity, cosine, purity, skipgram_loss
+from .embed import PCA, chance_purity, cosine, map2, purity, skipgram_loss
 from .features import feature_names
 from .streams import astro as astro_mod
 from .streams import dna as dna_mod
@@ -271,10 +271,13 @@ def _golden_vocab(tok_json: dict, probe: list[int]) -> dict:
         T = np.asarray(table, dtype=np.float64)
         sims = cosine(T)
         np.fill_diagonal(sims, -np.inf)
+        xy, kept = map2(T)
         out["per_d"][d_s] = {
             "neighbours": {str(i): np.argsort(-sims[i])[:NEIGHBOURS].tolist() for i in probe},
             "similarity": {str(i): r6(np.sort(-sims[i])[:NEIGHBOURS] * -1) for i in probe},
             "purity": {g: round(100 * purity(T, np.asarray(groups[g]["labels"]))[0], 4) for g in groups},
+            # Act 3's map, which the browser re-fits on whatever table is loaded
+            "map": {"xy": r6(xy), "variance": round(kept, 6)},
         }
     # one gradient step on the fixed batch, at every learning rate
     step = tok_json["step"]
@@ -396,6 +399,8 @@ def verify(data_dir: Path, fixtures_dir: Path) -> list[str]:
                 if entry["neighbours"] != w["per_d"][d_s]["neighbours"]:
                     errors.append(f"{dom_id}/{g['name']}/d{d_s}: neighbours differ")
                 _close(list(entry["purity"].values()), list(w["per_d"][d_s]["purity"].values()), f"{dom_id}/{g['name']}/d{d_s}/purity", errors, 1e-9)
+                _close(entry["map"]["xy"], w["per_d"][d_s]["map"]["xy"], f"{dom_id}/{g['name']}/d{d_s}/map", errors)
+                _close(entry["map"]["variance"], w["per_d"][d_s]["map"]["variance"], f"{dom_id}/{g['name']}/d{d_s}/variance", errors)
             for d_s, entry in (g.get("step") or {}).items():
                 _close(entry["loss"], w["step"][d_s]["loss"], f"{dom_id}/{g['name']}/d{d_s}/loss", errors)
                 _close(entry["grad_V"], w["step"][d_s]["grad_V"], f"{dom_id}/{g['name']}/d{d_s}/grad_V", errors)
