@@ -677,7 +677,7 @@ export function mountAct3(bodies: HTMLElement[], cards: HTMLElement, store: Stor
                 ? "They agree, as the theory says they should once there is room to."
                 : "At this d there is not yet room for them to agree; raise d and watch it climb."),
           ),
-          h("p", { class: "panel-sub" }, "This is the embedding the attention explorer goes on to attend over."),
+          h("p", { class: "panel-sub" }, "The attention explorer attends over a table made the second way, by counting, with 16 numbers for each word."),
         ),
       );
     }

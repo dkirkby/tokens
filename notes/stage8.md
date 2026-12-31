@@ -163,5 +163,10 @@ above 0.2.
 
 # Left open
 
-- `../attention` still marks its selection with the neutral glow, so the two tools differ.
+- `../attention` marks its selection with the neutral glow, so the two tools differ, and that
+  stays. Magenta was tested beside its role colors on 31 December 2026: it passes in light mode
+  and fails in dark (ΔE 4.8 from K's teal for a deuteranope, 14.9 from Q's red in normal vision).
+- The agreement card said its table "is the embedding" `../attention` uses. It is not: that tool
+  fits its own by the same counting, at d = 16, and rescales the columns. Before the rescaling
+  the two agree at 0.981 (Procrustes). The card and the walkthrough now say only how it is made.
 - Text's d = 2 curve has a cause beyond the one the page gives (Group 1).

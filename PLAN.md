@@ -363,8 +363,8 @@ a link to the walkthrough.
   random-table baseline and the one-hot baseline. Where a token's neighbours are the
   wrong group, the panel says so and names it.
 - **The agreement card:** the trained table beside the co-occurrence SVD table, with the
-  Procrustes similarity, and one line: this is the embedding the attention explorer
-  uses.
+  Procrustes similarity, and one line: the attention explorer uses a table made the
+  second way, at d = 16.
 - **The frame proof (DNA):** purity at frame 0 against frames 1 and 2, computed. *A
   tokenization that cuts in the wrong place leaves nothing for the embedding to learn.*
 

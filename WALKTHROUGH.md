@@ -482,7 +482,8 @@ Try it. The two tables start out looking unrelated, and score **0.144** at $d = 
 same places, and the score is **0.889**. No token has moved relative to any other. Press
 **As trained** to turn it back. They agree, as the theory says they should once there is room to.
 
-This embedding is the one the attention explorer goes on to attend over.
+The Attention Explorer attends over a table made the second way, by counting, with 16
+numbers for each word.
 
 ### Step 10: the route with nothing to learn
 
