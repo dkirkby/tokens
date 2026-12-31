@@ -132,8 +132,11 @@ three together.
 - **View copy is plain DOM, not markdown.** `*emphasis*` reaches the student as
   asterisks unless it goes through `em()` in `view/dom.ts`. `␣` and token text belong in
   `piece-inline`, not in a prose string.
-- **`WALKTHROUGH.md` quotes examples and numbers** from the current snapshot. After a
-  pipeline change or a view change that renames a control, re-check its claims.
+- **`WALKTHROUGH.md` quotes examples, numbers and URLs** from the current snapshot, and
+  `frontend/tests/walkthrough.test.ts` holds them: every link must round-trip, every
+  figure must match what the model computes, and every control it tells the reader to
+  press must be named by its *visible* label. That test is the guide's only guard — the
+  prose around the numbers still needs reading after a pipeline or view change.
 
 ## Conventions
 

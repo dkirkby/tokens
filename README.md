@@ -24,6 +24,9 @@ Three Acts, as tabs:
   each other. Edit the table, load a random one, take one gradient step, and watch
   neighbour purity against groups nothing in training was told.
 
+`WALKTHROUGH.md` is the student's guided tour of the three Acts; its links and the
+numbers it quotes are tested against the snapshot.
+
 ## Commands
 
 ```bash

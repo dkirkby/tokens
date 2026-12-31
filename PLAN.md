@@ -534,8 +534,12 @@ Run on the deployed site, or on `npm run dev` at <http://localhost:5173/tokens/>
 - [ ] Keyboard: tabs, the stream stepper, the cut switches, the d control, the rate
       segments, Step and the cell inputs are reachable and operable.
 - [ ] Nothing animates without a click, and reduced motion turns animation off.
-- **Stage 7 — walkthrough.** `WALKTHROUGH.md` as in `../attention`, plus the changes
-  writing it shows are needed.
+- **Stage 7 — walkthrough. Done.** `WALKTHROUGH.md` as in `../attention`
+  (`notes/stage7.md`). Its links and figures are tested
+  (`frontend/tests/walkthrough.test.ts`), which is new here: the guide sends students to
+  exact URLs and quotes numbers it says they will see, and both go stale in silence.
+  Writing it found one wording bug — the undo control's visible label is `‹`, and
+  "Undo one merge" is only its aria-label.
 
 ---
 
