@@ -3,7 +3,9 @@
 // repaints without a re-render. Only a canvas needs the resolved value.
 //
 // Inherited from ../attention where the meaning is the same: X slate for
-// embeddings, selection a neutral glow, negatives hatched. Q red, K teal and
+// embeddings, negatives hatched. Selection is not inherited: there it is a
+// neutral glow, here it is magenta, the same mark on the selected token wherever
+// it appears (notes/stage8.md). Q red, K teal and
 // V amber are NOT used here: those roles do not exist in this tool, and
 // reusing their hues would break the palette the siblings share.
 //
@@ -16,6 +18,7 @@ export const ROLE = {
   x: "var(--x)", // the embedding, and the embedding bars
   group: "var(--group-a)", // the group being looked at
   other: "var(--group-b)", // the one group it is compared with
+  select: "var(--select)", // the selected token, and nothing else
   cut: "var(--cut)", // token boundaries: an ink rule, not a hue
   ink: "var(--ink)",
   inkDim: "var(--ink-dim)",

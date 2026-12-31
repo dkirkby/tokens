@@ -75,18 +75,20 @@ function article(noun: string): string {
  *  Names are clipped to fit — six of them must share a narrow panel — with the
  *  whole of each kept in a tooltip. */
 function distanceTable(m: Matrix, names: string[], caption: string): HTMLElement {
+  // the first is always the selected token (sampleTokens, sampleWindows)
+  const mark = (i: number) => (i === 0 ? "is-picked" : undefined);
   const short = (n: string) => (n.length > 7 ? `${n.slice(0, 6)}…` : n);
   const head = h(
     "tr",
     {},
     h("th", { scope: "col" }, ""),
-    ...names.map((n) => h("th", { scope: "col", title: n }, short(n))),
+    ...names.map((n, i) => h("th", { scope: "col", class: mark(i), title: n }, short(n))),
   );
   const body = m.map((row, i) =>
     h(
       "tr",
       {},
-      h("th", { scope: "row", title: names[i] }, short(names[i])),
+      h("th", { scope: "row", class: mark(i), title: names[i] }, short(names[i])),
       ...row.map((v, j) => h("td", { class: i === j ? "is-diag" : "" }, i === j ? "0" : fmt(v, 3))),
     ),
   );
@@ -182,6 +184,7 @@ export function mountAct2(
             `What it has instead is ${tok.n_features} ${d.kind === "audio" ? "measurements of itself" : "pixel values"}.`,
         ),
         featureView(tok, f, d),
+        ...choiceNote(tok, d, noun),
       );
     }
   };
@@ -205,6 +208,34 @@ export function mountAct2(
           : "The order carries nothing, which is the usual case."),
     );
   };
+
+  /** Why sound is described and sky is not: a choice someone made, so the page
+   *  owns up to it. The claim about sliding is held by tests/test_stage8.py. */
+  const choiceNote = (tok: WindowTokenization, d: Domain, noun: string): HTMLElement[] =>
+    d.kind === "audio"
+      ? [
+          h(
+            "p",
+            { class: "panel-note" },
+            ...em(
+              `*Why not the raw sound?* It could have been: the ${tok.size} samples of this ${noun} are numbers too. ` +
+                "But slide the clip by a thousandth of a second and nearly every sample changes, while the pitch, the overtones and the loudness hardly move. " +
+                `So each ${noun} is described first, by ${tok.n_features} numbers that someone chose.`,
+            ),
+          ),
+          h("p", { class: "panel-sub" }, "The image route makes the other choice, and uses its pixels directly."),
+        ]
+      : [
+          h(
+            "p",
+            { class: "panel-note" },
+            ...em(
+              `*Why not describe it first, as audio does?* It could have been: total brightness, centre, width and elongation would be a few numbers instead of ${tok.n_features}. ` +
+                `Here the pixels are used directly, only stretched so that faint and bright sources both show, and the projection is left to find what matters. ` +
+                "Either choice is legitimate, and it is made before anything is learned.",
+            ),
+          ),
+        ];
 
   /** The measurements a window carries: named bars, or the pixels themselves. */
   const featureView = (tok: WindowTokenization, f: Vector, d: Domain): HTMLElement => {

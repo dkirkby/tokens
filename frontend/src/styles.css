@@ -9,8 +9,11 @@
    amber are deliberately absent: those roles do not exist in this tool.
    Groups use two hues and never more, because a map is an all-pairs case; in
    light mode --group-b sits below 3:1 on the surface, so every group mark also
-   carries its own label (the relief rule). Selection is never a hue: it is the
-   neutral --glow. A token boundary is an ink rule, not a color. */
+   carries its own label (the relief rule). The selected token is --select, a
+   magenta used for nothing else, wherever that token appears; it always comes
+   with an outline, a ring or a rule as well (notes/stage8.md). --glow, neutral,
+   is only the keyboard focus ring and the selected *cut* on the cost plot. A
+   token boundary is an ink rule, not a color. */
 :root {
   color-scheme: light dark;
   --surface: oklch(99% 0.004 250);
@@ -24,7 +27,8 @@
   --group-b: #f47230;
   --cut: oklch(47% 0.02 250);
   --glow: oklch(22% 0.02 250);
-  --glow-soft: oklch(22% 0.02 250 / 0.28);
+  --select: #b81f94;
+  --select-soft: rgb(184 31 148 / 0.2);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -40,7 +44,8 @@
     --group-b: #e76624;
     --cut: oklch(72% 0.015 250);
     --glow: #ffffff;
-    --glow-soft: rgb(255 255 255 / 0.35);
+    --select: #d93fb8;
+    --select-soft: rgb(217 63 184 / 0.32);
   }
 }
 
@@ -56,7 +61,8 @@
   --group-b: #e76624;
   --cut: oklch(72% 0.015 250);
   --glow: #ffffff;
-  --glow-soft: rgb(255 255 255 / 0.35);
+  --select: #d93fb8;
+  --select-soft: rgb(217 63 184 / 0.32);
 }
 :root[data-theme="dark"] { color-scheme: dark; }
 :root[data-theme="light"] { color-scheme: light; }
@@ -194,16 +200,21 @@ a { color: inherit; }
   border-top: none;
   border-radius: 0 0 3px 3px;
 }
-.span-mark.is-selected { background: var(--glow-soft); border-color: var(--glow); }
+.span-mark.is-selected { background: var(--select); border-color: var(--select); }
+.ch, .span-mark { cursor: pointer; }
+.ch.is-selected { background: var(--select-soft); }
+.ch:hover { background: var(--surface-3); }
+.ch.is-selected:hover { background: var(--select-soft); }
 
 /* audio */
 .tokens-audio { width: var(--wave-w); max-width: 100%; }
 .wave-strip { width: 100%; height: var(--wave-h); display: block; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; }
 .wave { stroke: var(--x); stroke-width: 1; fill: none; }
-.frame-mark rect { fill: transparent; }
+.frame-mark rect { fill: transparent; cursor: pointer; }
+.frame-mark:hover rect { fill: var(--surface-3); fill-opacity: 0.6; }
 .frame-mark line { stroke: var(--cut); stroke-width: 1; stroke-dasharray: 3 3; }
-.frame-mark.is-selected rect { fill: var(--glow-soft); }
-.frame-mark.is-selected line { stroke: var(--glow); stroke-dasharray: none; }
+.frame-mark.is-selected rect { fill: var(--select-soft); fill-opacity: 1; stroke: var(--select); stroke-width: 2; }
+.frame-mark.is-selected line { stroke: none; }
 .playhead { stroke: var(--ink); stroke-width: 1.5; }
 .play { white-space: nowrap; }
 
@@ -217,8 +228,10 @@ a { color: inherit; }
   grid-template-columns: repeat(var(--cols), 1fr);
   grid-template-rows: repeat(var(--rows), 1fr);
 }
-.patch-mark { border: 1px solid var(--cut); opacity: 0.55; }
-.patch-mark.is-selected { border: 2px solid var(--glow); opacity: 1; box-shadow: 0 0 0 2px var(--glow-soft) inset; }
+.patch-mark { border: 1px solid var(--cut); opacity: 0.55; cursor: pointer; }
+.patch-mark:hover { border-color: #fff; opacity: 1; }
+/* the sky is dark in both themes, so the mark carries its own white edge */
+.patch-mark.is-selected { position: relative; border: 3px solid var(--select); opacity: 1; box-shadow: 0 0 0 1.5px #fff, 0 0 0 1px #fff inset; }
 
 /* the pieces the cut produces */
 .piece-row { display: flex; flex-wrap: wrap; gap: 3px; }
@@ -231,7 +244,7 @@ a { color: inherit; }
   white-space: pre;
 }
 .piece-row-wide .piece { font-size: 0.85rem; padding: 4px 9px; }
-.piece[aria-selected="true"] { border-color: var(--glow); box-shadow: 0 0 0 2px var(--glow-soft); }
+.piece[aria-selected="true"] { border-color: var(--select); background: var(--select-soft); box-shadow: 0 0 0 1px var(--select); }
 
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
@@ -250,6 +263,7 @@ a { color: inherit; }
 }
 .cut-title { font-weight: 600; }
 .cut-nums { font-variant-numeric: tabular-nums; color: var(--ink-dim); }
+.cut-def { font-size: 0.8rem; line-height: 1.4; }
 .cut-note { color: var(--ink-dim); font-size: 0.8rem; line-height: 1.4; }
 
 .merge-bar { margin-top: 10px; }
@@ -287,9 +301,12 @@ a { color: inherit; }
   align-items: baseline;
   gap: 8px;
 }
-.id-piece { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1.05rem; font-weight: 600; }
+/* the selected token by name, looking as it does in the strip */
+.id-piece, .piece-inline.is-picked { border: 1px solid var(--select); border-radius: 5px; background: var(--select-soft); box-shadow: 0 0 0 1px var(--select); }
+.id-piece { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1.05rem; font-weight: 600; padding: 0 5px; }
+.piece-inline.is-picked { white-space: nowrap; }
 .id-arrow { color: var(--ink-dim); }
-.id-num { font-variant-numeric: tabular-nums; font-size: 1.05rem; font-weight: 600; color: var(--x); }
+.id-num { font-variant-numeric: tabular-nums; font-size: 1.05rem; font-weight: 600; }
 .id-of { font-size: 0.78rem; color: var(--ink-dim); }
 
 .vocab-scroll {
@@ -311,9 +328,9 @@ a { color: inherit; }
 }
 .vocab-id { color: var(--ink-dim); min-width: 2.4em; text-align: right; }
 .vocab-piece { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-.vocab-list li.is-picked { background: var(--surface-3); font-weight: 700; box-shadow: inset 2px 0 0 var(--glow); }
+.vocab-list li.is-picked { background: var(--surface-3); font-weight: 700; box-shadow: inset 4px 0 0 var(--select); }
 
-/* the one-hot row: V cells, one of them lit. An ink cell, never a hue. */
+/* the one-hot row: V cells, and the one that is lit is the selected token. */
 .onehot-row {
   margin-top: 8px;
   display: grid;
@@ -326,7 +343,7 @@ a { color: inherit; }
   background: var(--surface);
 }
 .onehot-row .cell-off { background: transparent; }
-.onehot-row .cell-on { background: var(--ink); box-shadow: 0 0 0 1px var(--glow); }
+.onehot-row .cell-on { background: var(--select); box-shadow: 0 0 0 1px var(--select); }
 .onehot-caption { margin: 4px 0 14px; font-size: 0.72rem; color: var(--ink-dim); display: flex; justify-content: space-between; gap: 8px; font-variant-numeric: tabular-nums; }
 
 .dist-block { margin-top: 14px; }
@@ -340,6 +357,7 @@ a { color: inherit; }
 }
 .dist-table th, .dist-table td { border: 1px solid var(--line); padding: 2px 3px; text-align: right; white-space: nowrap; }
 .dist-table th[scope="row"], .dist-table thead th { color: var(--ink-dim); font-weight: 600; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.dist-table th.is-picked { color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--select); }
 .dist-table td.is-diag { color: var(--ink-dim); background: var(--surface-3); }
 
 /* the table itself: V rows by d columns, scrolled, with one row marked */
@@ -355,7 +373,7 @@ a { color: inherit; }
 .cell-pos { fill: var(--x); }
 .cell-neg { fill: url(#neg-hatch); }
 .hatch-line { stroke: var(--x); stroke-width: 2; }
-.row-pick { fill: none; stroke: var(--glow); stroke-width: 2; }
+.row-pick { fill: none; stroke: var(--select); stroke-width: 2; }
 .row-tag { fill: var(--ink); font-size: 7px; font-variant-numeric: tabular-nums; }
 
 .vec-bars { width: 100%; height: auto; display: block; margin-top: 10px; overflow: visible; }
@@ -420,7 +438,7 @@ em { font-style: normal; font-weight: 700; }
 .pt-rest { fill: var(--x); fill-opacity: 0.45; }
 .pt-mine { fill: var(--group-a); }
 .pt-other { fill: var(--group-b); }
-.pt-selected { fill: none; stroke: var(--glow); stroke-width: 2.5; }
+.pt-selected { fill: none; stroke: var(--select); stroke-width: 2.5; }
 .pt-label { fill: var(--ink); font-size: 9px; font-weight: 600; paint-order: stroke; stroke: var(--surface-2); stroke-width: 3px; }
 
 .map-legend { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 3px; font-size: 0.75rem; color: var(--ink-dim); }
@@ -428,6 +446,7 @@ em { font-style: normal; font-weight: 700; }
 .swatch { width: 10px; height: 10px; border-radius: 50%; flex: none; }
 .swatch-mine { background: var(--group-a); }
 .swatch-other { background: var(--group-b); border-radius: 0; }
+.swatch-selected { background: none; border: 2px solid var(--select); }
 .swatch-rest { background: var(--x); opacity: 0.45; }
 
 .near-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 2px; counter-reset: near; }

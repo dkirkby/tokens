@@ -365,8 +365,8 @@ a link to the walkthrough.
 ## 6. Visual system
 
 - **Semantic colors** are inherited from `../attention/src/styles.css` where they mean
-  the same thing: $X$ slate for embeddings and embedding bars; selection a **neutral
-  glow**, never a hue; negative values hatched, never a second hue.
+  the same thing: $X$ slate for embeddings and embedding bars; selection was a **neutral
+  glow** and is now magenta, used for nothing else (`notes/stage8.md`); negative values hatched, never a second hue.
 - $Q$ red, $K$ teal, $V$ amber are **not used here**, since those roles do not exist in
   this tool; reusing their hues for something else would break the shared palette.
 - **New roles, validated in Stage 2** as `../attention` did (`notes/stage2.md`):
@@ -496,8 +496,8 @@ Run on the deployed site, or on `npm run dev` at <http://localhost:5173/tokens/>
 - [ ] Domain, stream, cut and token stay in sync across the three tabs, and the URL hash
       restores a state on reload (try `#act1/dna/s2/codons1`, `#act2/text/s1/bpe_half/t3`,
       `#act3/image/s4/patches16/t3`).
-- [ ] Light and dark themes: the two group hues stay distinguishable, selection is a
-      neutral glow and never a hue, and a negative number is hatched rather than
+- [ ] Light and dark themes: the two group hues stay distinguishable, selection is
+      magenta everywhere and nothing else is, and a negative number is hatched rather than
       coloured.
 - [ ] Act 1:
   - [ ] Every partition rebuilds the stream exactly — the reassembled line matches the

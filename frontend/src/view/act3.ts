@@ -24,6 +24,8 @@
 import { featuresAt, pcaAt } from "../model/act2";
 import {
   agreement,
+  CURVE_FLOOR,
+  curveShare,
   describeProvenance,
   editCell,
   frameProof,
@@ -39,6 +41,7 @@ import {
   tokenMap,
   type Judgement,
   type Neighbourhood,
+  type TokenMap,
   type Working,
 } from "../model/act3";
 import { project } from "../model/embed";
@@ -376,6 +379,7 @@ export function mountAct3(bodies: HTMLElement[], cards: HTMLElement, store: Stor
     const legend = h(
       "ul",
       { class: "map-legend" },
+      legendItem("selected", `${name(picked)} — the selected ${tokenNoun(d, st.cut)}`),
       groups && mine >= 0 ? legendItem("mine", `${groups.names[mine]} — this ${tokenNoun(d, st.cut)}'s ${GROUP_NOUN[groupKey!] ?? groupKey}`) : null,
       groups && other !== null ? legendItem("other", `${groups.names[other]} — the nearest one that is not`) : null,
       legendItem("rest", groups ? "every other token" : `the other ${plural(tokenNoun(d, st.cut))} of this stream`),
@@ -394,6 +398,7 @@ export function mountAct3(bodies: HTMLElement[], cards: HTMLElement, store: Stor
               `Tokens that look close here may be further apart than they seem; the neighbours beside this use all ${V[0].length}.`,
         ),
       ),
+      ...curveNote(map, isVocab(tok), d, st),
       groups
         ? h(
             "p",
@@ -418,6 +423,27 @@ export function mountAct3(bodies: HTMLElement[], cards: HTMLElement, store: Stor
               "They are where the corpus's own two biggest directions put them, and that is already enough for near to mean something.",
           ),
     );
+  };
+
+  /** At d = 2, why the points are strung along a curve, or why they are not. */
+  const curveNote = (map: TokenMap, vocab: boolean, d: Domain, st: State): HTMLElement[] => {
+    if (!map.exact) return [];
+    if (!vocab)
+      return [h(
+        "p",
+        { class: "panel-note" },
+        `At d = 2 the trained tables of text and DNA string their tokens along a curve. Nothing here was trained, so nothing holds these ${plural(tokenNoun(d, st.cut))} to one.`,
+      )];
+    if (curveShare(map.points) < CURVE_FLOOR) return [];
+    return [h(
+      "p",
+      { class: "panel-note" },
+      ...em(
+        "*Why a curve?* Training adjusts each token's row until its scores against all possible neighbours balance out to a fixed total. " +
+          "At d = 2 that is one condition on two numbers, which leaves a token free to move only along a line, and the line is bent. " +
+          "With more dimensions the same single condition leaves far more freedom, and the curve is gone. So the curve says nothing about what the tokens mean; where along it a token sits can.",
+      ),
+    )];
   };
 
   const legendItem = (role: string, text: string): HTMLElement =>
@@ -452,7 +478,7 @@ export function mountAct3(bodies: HTMLElement[], cards: HTMLElement, store: Stor
         "p",
         { class: "panel-note" },
         `Nearest to `,
-        h("code", { class: "piece-inline" }, name(picked)),
+        h("code", { class: "piece-inline is-picked" }, name(picked)),
         groups && near.label >= 0 ? ` (${groups.names[near.label]})` : "",
         ` by cosine similarity, over all ${V[0].length} dimensions:`,
       ),
@@ -565,8 +591,17 @@ export function mountAct3(bodies: HTMLElement[], cards: HTMLElement, store: Stor
           h(
             "p",
             { class: "panel-note" },
-            `Procrustes similarity at d = ${dimension}: ${agree.procrustes.toFixed(3)} — the mean cosine between corresponding rows after the best rotation of one onto the other. ` +
-              (agree.procrustes > 0.8
+            "A rotation matters because the axes of an embedding mean nothing: turn a whole table and every distance and every angle between its tokens stays the same. " +
+              "So two tables can hold the same arrangement and still look nothing alike, number by number.",
+          ),
+          h(
+            "p",
+            { class: "panel-note" },
+            ...em(
+              `*Procrustes similarity* turns one table, or mirrors it, to match the other as well as it can, and only then compares them: the average cosine between the two rows of each token. ` +
+                `At d = ${dimension} that is ${fmt(agree.procrustes, 3)}. Compared as they stand, without turning, it is ${fmt(agree.asIs, 3)}. `,
+            ),
+            (agree.procrustes > 0.8
                 ? "They agree, as the theory says they should once there is room to."
                 : "At this d there is not yet room for them to agree; raise d and watch it climb."),
           ),

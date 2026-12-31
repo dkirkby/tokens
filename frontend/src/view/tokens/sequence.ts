@@ -22,6 +22,18 @@ export function spanRows(starts: number[], lengths: number[]): number[] {
   return row;
 }
 
+/**
+ * Which token a click on character `at` means: the last one that covers it.
+ *
+ * In a partition only one does. Where pieces overlap, three do, and the last is
+ * the one that *starts* there, so clicking along the stream steps through the
+ * tokens one at a time.
+ */
+export function tokenAt(starts: number[], lengths: number[], at: number): number | null {
+  for (let j = starts.length - 1; j >= 0; j--) if (starts[j] <= at && at < starts[j] + lengths[j]) return j;
+  return null;
+}
+
 export interface SequenceView {
   el: HTMLElement;
   chars: HTMLSpanElement[];

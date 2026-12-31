@@ -9,7 +9,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { idAdjacency, lookupCheck, offDiagonal, oneHotDistances, rowDistances, sampleTokens, spread, table } from "../src/model/act2";
-import { groupSize, judge, neighbourhood, pretrained, tokenMap } from "../src/model/act3";
+import { agreement, groupSize, judge, neighbourhood, pretrained, tokenMap } from "../src/model/act3";
 import { DOMAIN_IDS, formatHash, parseHash, type Bounds, type DomainId } from "../src/state";
 import { isVocab as isVocabSnap } from "../src/model/snapshot";
 import type { VocabTokenization } from "../src/model/types";
@@ -103,6 +103,7 @@ describe("WALKTHROUGH.md", () => {
     expect(judge(words, "category", pretrained(words, 8)!.V, 8)!.chance).toBeCloseTo(17.5, 1);
     expect(judge(codons, "amino", pretrained(codons, 8)!.V, 8)!.chance).toBeCloseTo(4.7, 1);
     expect(words.embedding!.procrustes!["8"]).toBeCloseTo(0.889, 3);
+    expect(agreement(words, 8)!.asIs).toBeCloseTo(0.144, 3); // "as they stand"
   });
 
   it("quotes the neighbourhoods it prints", () => {
@@ -175,5 +176,8 @@ describe("WALKTHROUGH.md", () => {
     for (const label of ["Merge →", "‹", "All merges", "Characters", "Load pre-trained", "Load random (seed 12345)", "Restore", "Step", "▶ Play clip"]) {
       expect(flat, label).toContain(label);
     }
+    // and the other way round: a panel's heading is not a control, so the guide
+    // must never tell the reader to click one
+    expect(flat).not.toMatch(/(click|press) \*\*(Ids|One-hot|The table|Measurements|Distances|The projection|The map|Neighbours)\*\*/i);
   });
 });

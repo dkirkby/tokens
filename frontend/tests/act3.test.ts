@@ -9,6 +9,8 @@
 import { describe, expect, it } from "vitest";
 import {
   agreement,
+  CURVE_FLOOR,
+  curveShare,
   describeProvenance,
   editCell,
   frameProof,
@@ -270,6 +272,14 @@ describe("the agreement card", () => {
     expect(agreement(byId.get("dna")!.tokenizations.find((t) => t.name === "codons")!, 8)).toBeNull();
   });
 
+  it("agrees far better after the rotation than before it, which is why the card explains one", () => {
+    const words = byId.get("text")!.tokenizations.find((t) => t.name === "words")!;
+    for (const d of [2, 4, 8, 16]) {
+      const a = agreement(words, d)!;
+      expect(a.procrustes, `d=${d}`).toBeGreaterThan(a.asIs + 0.1);
+    }
+  });
+
   it("reports the pipeline's Procrustes number, and it climbs with d", () => {
     const t = byId.get("text")!.tokenizations.find((x) => x.name === "words")!;
     const at = (d: number) => agreement(t, d)!.procrustes;
@@ -295,5 +305,35 @@ describe("the map's points", () => {
     expect(m.points.length).toBe(t.vocab_size);
     expect(m.points.map((p) => p.label)).toEqual(t.groups!.amino.labels);
     expect(m.exact).toBe(false);
+  });
+});
+
+describe("the d = 2 curve the map explains", () => {
+  const cut = (dom: "text" | "dna", name: string) => byId.get(dom)!.tokenizations.find((t) => t.name === name) as VocabTokenization;
+  const share = (V: number[][]) => curveShare(tokenMap(V, null).points);
+
+  it("scores a parabola at 1 however it is turned, and a square of points at 0", () => {
+    const [c, s] = [Math.cos(0.7), Math.sin(0.7)];
+    const bent = Array.from({ length: 21 }, (_, i) => (i - 10) / 10).map((u) => [u, 0.3 * u * u]);
+    expect(curveShare(bent.map(([u, v]) => ({ x: c * u - s * v, y: s * u + c * v })))).toBeCloseTo(1, 6);
+    expect(curveShare([[0, 0], [0, 1], [1, 0], [1, 1]].map(([x, y]) => ({ x, y })))).toBeCloseTo(0, 6);
+  });
+
+  it("is there in the trained tables at d = 2, and gone by d = 4", () => {
+    for (const t of [cut("text", "words"), cut("text", "bpe_half"), cut("dna", "codons")]) {
+      expect(share(pretrained(t, 2)!.V), t.name).toBeGreaterThan(CURVE_FLOOR);
+      expect(share(pretrained(t, 4)!.V), t.name).toBeLessThan(0.5);
+    }
+  });
+
+  it("is not in the random tables, so training put it there", () => {
+    for (const t of [cut("text", "words"), cut("text", "bpe_half"), cut("dna", "codons")])
+      expect(share(randomStart(t, 2)!.V), t.name).toBeLessThan(0.2);
+  });
+
+  it("is not meaning: frame 2 has the curve and learned no amino acid", () => {
+    const t = cut("dna", "codons2");
+    expect(share(pretrained(t, 2)!.V)).toBeGreaterThan(CURVE_FLOOR);
+    expect(t.embedding!.purity.amino["2"]).toBeLessThan(t.embedding!.chance.amino + 5);
   });
 });

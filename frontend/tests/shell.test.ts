@@ -17,8 +17,9 @@ import {
   type State,
 } from "../src/state";
 import { grayLevels } from "../src/view/tokens/image";
-import { spanRows } from "../src/view/tokens/sequence";
-import { byId, manifest, readBytes } from "./load";
+import { spanRows, tokenAt } from "../src/view/tokens/sequence";
+import { shippedCut } from "../src/model/act1";
+import { byId, domains, manifest, readBytes } from "./load";
 
 const bounds: Bounds = {
   streams: Object.fromEntries(DOMAIN_IDS.map((d) => [d, byId.get(d)!.streams.length])) as Record<DomainId, number>,
@@ -133,6 +134,23 @@ describe("what the strip draws", () => {
       const { ids, starts } = tok.streams[0];
       const rows = spanRows(starts, ids.map((i) => tok.vocab[i].length));
       expect(Math.max(...rows) + 1).toBe(cut === "codons" ? 1 : 3);
+    }
+  });
+
+  it("a click on the stream means the piece under it, or where pieces overlap the one that starts there", () => {
+    for (const d of domains) {
+      for (const t of d.tokenizations) {
+        if (!isVocabSnap(t)) continue;
+        const cut = shippedCut(t, 0);
+        const n = (d.streams[0].payload as string).length;
+        for (let at = 0; at < n; at++) {
+          const j = tokenAt(cut.starts, cut.lengths, at)!;
+          expect(cut.starts[j], `${t.name} ${at}`).toBeLessThanOrEqual(at);
+          expect(cut.starts[j] + cut.lengths[j], `${t.name} ${at}`).toBeGreaterThan(at);
+          if (!t.partition && at < cut.n) expect(j).toBe(at);
+        }
+        expect(tokenAt(cut.starts, cut.lengths, n)).toBeNull();
+      }
     }
   });
 

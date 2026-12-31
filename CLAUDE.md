@@ -22,8 +22,8 @@ neither is unique. There are three Acts, as tabs:
 
 ## Status
 
-Stages 0–5 are done; Stage 6 (publish) awaits the manual QA checklist, and Stage 7 is
-`WALKTHROUGH.md`. `PLAN.md` is the design; `notes/stageN.md` record what each stage
+Stages 0–5 are done; Stage 6 (publish) awaits the manual QA checklist, Stage 7 is
+`WALKTHROUGH.md`, and Stage 8 is the changes made after the instructor's review. `PLAN.md` is the design; `notes/stageN.md` record what each stage
 measured and where it changed the plan. Where the notes and the plan disagree, the notes
 are newer. Read `PLAN.md` before changing scope: its boundaries are settled decisions,
 not defaults.
@@ -112,7 +112,10 @@ three together.
   once in `styles.css` and redefined for dark mode. They were validated pairwise in both
   themes (`notes/stage2.md`); four hues failed the normal-vision floor, and 20 amino
   acids were never going to work. Act 3's map therefore asks "which tokens share *this*
-  one's group?" by selection. **Selection is a neutral glow**, never a hue. Negative
+  one's group?" by selection. **The selected token is
+  magenta** (`--select`) everywhere it appears — stream, pieces, id, one-hot, table row,
+  map — and nothing else is; it always has an outline, ring or rule too. (`../attention`
+  still uses a neutral glow.) Negative
   numbers are hatched, not a second hue. Q red, K teal and V amber are reserved for
   `../attention` and must not appear here.
 - **A tokenization's vocabulary is built over the whole corpus**, never the display

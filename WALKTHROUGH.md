@@ -39,6 +39,10 @@ light/dark theme toggle. Below it, the **domain strip** has:
 - the stream stepper (‹ Stream 1 of 6 ›);
 - a one-line summary: what the stream is, and what the current cut makes of it.
 
+The **selected token is magenta** wherever it appears: in the stream, in the row of
+pieces below it, in a table, on a map. Nothing else is. Click a piece, or click the
+stream itself, to select another.
+
 The domain, the stream, the cut and the selected token stay the same when you switch
 tabs. The page address (the part after `#`) records them, so you can bookmark or share
 any view. At the bottom of each Act, a sentence leads on to the next.
@@ -159,9 +163,11 @@ the reassembled line no longer matches. It is a useful representation; it is not
 <https://dkirkby.github.io/tokens/#act1/audio/s1>
 
 In **Audio** the cuts are frame lengths: 100 ms (32 tokens), 200 ms (16), 400 ms (8).
-Press **▶ Play clip**, then select a frame and press **▶ Play selected frame**.
+Press **▶ Play clip**, then click a frame in the waveform and press **▶ Play selected
+frame**.
 
-In **Image** they are patch sizes: 4×4 pixels (64 tokens), 8×8 (16), 16×16 (4).
+In **Image** they are patch sizes: 4×4 pixels (64 tokens), 8×8 (16), 16×16 (4). Click a
+patch in the image to select it.
 
 Notice what the summary line does *not* say: there is no vocabulary size, because
 there is no vocabulary. A frame of sound is not an entry in a list; it is a piece of
@@ -213,7 +219,7 @@ rather than telling you the order is meaningless, because it isn't.
 
 ### Step 2: one-hot, and the price of saying nothing
 
-Click **One-hot**. The token becomes 98 numbers: a 1 in position 18 and 0 everywhere
+Look at the **One-hot** panel. The token becomes 98 numbers: a 1 in position 18 and 0 everywhere
 else. This is the honest encoding — it asserts *nothing* about the token beyond which
 one it is.
 
@@ -228,7 +234,7 @@ numbers to say it.
 
 ### Step 3: the table is the same lookup, with something in it
 
-Click **The table**. The embedding table $E$ is $98 \times 8 = 784$ numbers, one row of
+Look at **The table** panel. The embedding table $E$ is $98 \times 8 = 784$ numbers, one row of
 8 per vocabulary entry.
 
 The panel shows the identity that connects the two views:
@@ -241,7 +247,8 @@ product and the row, and reports it: **exactly 0**. A matrix multiply and a tabl
 lookup are the same operation written two ways. (This matters later: in a real network
 the lookup *is* a matrix multiply, so it trains like everything else.)
 
-Now go back to the distances panel. The same four tokens, as rows of the table, are
+Now go back to the **One-hot** panel, where a second set of distances sits below the
+first. The same four tokens, as rows of the table, are
 **0.163 to 3.051 apart — a spread of 2.889**, where one-hot's spread was 0. The table
 has room to say that some tokens are alike and others are not.
 
@@ -259,6 +266,13 @@ The third panel projects those 64 numbers down to $d = 8$ with a matrix fitted o
 over the corpus. The second panel asks the same question as before — how far apart are
 a handful of these tokens? — and gets a *useful* answer immediately, with nothing
 learned at all.
+
+Notice that the two continuous streams are not measured in the same way. An image patch
+uses its pixels directly. A frame of sound is *described* first, by its pitch, overtones,
+loudness and brightness. Raw sound samples are numbers too, but slide the clip by a
+thousandth of a second and nearly every one of them changes, while the description hardly
+moves. A patch could have been described as well, by its total brightness, centre and
+width. Someone chose, and neither choice is the only valid one.
 
 That is the real difference between the routes. A vocabulary has to be **told** what
 its tokens mean, by training. Measurements already carry it.
@@ -312,8 +326,8 @@ is the whole mechanism, and it is the mechanism behind word embeddings too.
 
 ### Step 3: the map, and why it is only a map
 
-The **map** panel places every codon in two dimensions. Blue is `CGC`'s amino acid;
-grey is everything else.
+The **map** panel places every codon in two dimensions. The magenta ring is `CGC`, blue is
+its amino acid, and grey is everything else.
 
 Read the caption: at $d = 8$ the projection keeps **44.1% of the variance**. More than
 half of what distinguishes these codons is not on the screen. Tokens that look close on
@@ -333,6 +347,12 @@ Use the **d** control: 2, 4, 8, 16.
 | 16 | 100.0% | 29.5% |
 
 Two dimensions cannot hold 20 amino acids apart; four nearly can; eight is enough.
+At $d = 2$ the codons are strung along a curve. That is not a mistake, and it is not the
+genetic code either. Training adjusts each row until its scores against all possible
+neighbours balance out to a fixed total. That is one condition; on two numbers it leaves a
+single freedom, which is a curve. At $d = 4$ there is far more freedom and the curve is
+gone. Audio and image have no such condition to meet, because nothing there is trained.
+
 Notice the tension the table makes plain: the $d$ that embeds best is the $d$ you can
 see least of.
 
@@ -414,9 +434,14 @@ gradient descent. Skip-gram with negative sampling is known to factorize a shift
 version of that same matrix, so the two should land in the same place *up to a
 rotation*.
 
-The card shows both tables and measures it: **Procrustes similarity 0.889 at $d = 8$**
-— the mean cosine between corresponding rows after the best rotation of one onto the
-other. They agree, as the theory says they should once there is room to.
+Why allow a rotation? Because the axes of an embedding mean nothing. Turn a whole table and
+every distance and angle between its tokens stays the same, so two tables can hold the same
+arrangement and still look nothing alike. **Procrustes similarity** turns one table (or
+mirrors it) to match the other as well as it can, and only then compares them: the average
+cosine between the two rows of each token.
+
+At $d = 8$ the two tables score **0.144** compared as they stand, and **0.889** after the
+best rotation. They agree, as the theory says they should once there is room to.
 
 This embedding is the one the attention explorer goes on to attend over.
 

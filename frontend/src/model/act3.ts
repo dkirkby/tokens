@@ -13,7 +13,7 @@
 // Nothing here touches the DOM.
 
 import { cosineOf, purity as purityOf, chancePurity } from "./embed";
-import { map2 } from "./pca";
+import { columnMeans, map2 } from "./pca";
 import { takeStep } from "./skipgram";
 import { isVocab } from "./snapshot";
 import type { Domain, Groups, Matrix, StepBatch, Tokenization, VocabTokenization } from "./types";
@@ -213,6 +213,8 @@ export function groupSize(labels: number[], label: number): number {
 export interface Agreement {
   trained: Matrix;
   ppmi: Matrix;
+  /** The same mean cosine with neither table turned: what Procrustes improves on. */
+  asIs: number;
   procrustes: number;
 }
 
@@ -223,7 +225,18 @@ export function agreement(tok: Tokenization, d: number): Agreement | null {
   const trained = e?.trained[String(d)];
   const ppmi = e?.ppmi?.[String(d)];
   const proc = e?.procrustes?.[String(d)];
-  return trained && ppmi && proc !== undefined ? { trained, ppmi, procrustes: proc } : null;
+  return trained && ppmi && proc !== undefined ? { trained, ppmi, asIs: rowAgreement(trained, ppmi), procrustes: proc } : null;
+}
+
+/** Mean cosine between corresponding rows, each table centred first, as
+ *  embed.procrustes_similarity does before it looks for a rotation. */
+export function rowAgreement(A: Matrix, B: Matrix): number {
+  const centre = (M: Matrix): Matrix => {
+    const mean = columnMeans(M);
+    return M.map((r) => r.map((x, j) => x - mean[j]));
+  };
+  const [a, b] = [centre(A), centre(B)];
+  return a.reduce((sum, r, i) => sum + cosineOf(r, b[i]), 0) / a.length;
 }
 
 export interface FrameRow {
@@ -278,3 +291,41 @@ export function tokenMap(V: Matrix, labels: number[] | null): TokenMap {
     exact,
   };
 }
+
+/**
+ * How nearly the points of a map lie along one curve: the share of their spread
+ * across the map's long direction that a parabola along it accounts for. 1 is a
+ * perfect curve, and a shapeless cloud scores near 0.
+ *
+ * At d = 2 the trained tables do this, and it looks like a mistake until it is
+ * explained (notes/stage8.md), so the map measures it before saying anything.
+ */
+export function curveShare(points: { x: number; y: number }[]): number {
+  const n = points.length;
+  const mx = points.reduce((t, p) => t + p.x, 0) / n;
+  const my = points.reduce((t, p) => t + p.y, 0) / n;
+  let [xx, yy, xy] = [0, 0, 0];
+  for (const p of points) {
+    xx += (p.x - mx) ** 2;
+    yy += (p.y - my) ** 2;
+    xy += (p.x - mx) * (p.y - my);
+  }
+  // turn so that u runs along the longest direction and v across it
+  const angle = 0.5 * Math.atan2(2 * xy, xx - yy);
+  const [c, s] = [Math.cos(angle), Math.sin(angle)];
+  const u = points.map((p) => (p.x - mx) * c + (p.y - my) * s);
+  const v = points.map((p) => -(p.x - mx) * s + (p.y - my) * c);
+  // u and v are uncorrelated and centred, so the parabola's fit reduces to
+  // regressing v on the part of u² that u itself does not explain
+  const mean = (f: (i: number) => number) => u.reduce((t, _, i) => t + f(i), 0) / n;
+  const m2 = mean((i) => u[i] ** 2);
+  const m3 = mean((i) => u[i] ** 3);
+  const slope = m2 > 0 ? m3 / m2 : 0;
+  const q = (i: number) => u[i] ** 2 - m2 - slope * u[i];
+  const vv = mean((i) => v[i] ** 2);
+  const qq = mean((i) => q(i) ** 2);
+  return vv > 0 && qq > 0 ? mean((i) => v[i] * q(i)) ** 2 / (vv * qq) : 0;
+}
+
+/** Above this the map says the points follow a curve. */
+export const CURVE_FLOOR = 0.8;

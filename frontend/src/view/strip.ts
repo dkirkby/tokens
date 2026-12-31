@@ -22,7 +22,7 @@ import { h, s } from "./dom";
 import { audioBackdrop, loadPcm, Player, wavePath, WAVE_H, WAVE_W, type AudioPayload } from "./tokens/audio";
 import { drawField, imageBackdrop, type ImagePayload } from "./tokens/image";
 import { plural, tokenNoun } from "./tokens/names";
-import { sequenceBackdrop, spanRows } from "./tokens/sequence";
+import { sequenceBackdrop, spanRows, tokenAt } from "./tokens/sequence";
 
 /** A cut an Act computed itself, with a key that changes when the cut does. */
 export type CutSource = (st: State) => { cut: Cut; key: string } | null;
@@ -35,6 +35,7 @@ export class Strip {
   private caption = h("p", { class: "strip-caption" });
   private buttons: HTMLButtonElement[] = [];
   private marks: (HTMLElement | SVGElement)[] = [];
+  private chars: { el: HTMLElement; tokens: Set<number> }[] = [];
   private player = new Player();
   private shown: string | null = null;
   private cutSources = new Map<Act, CutSource>();
@@ -48,7 +49,7 @@ export class Strip {
       { class: "strip" },
       this.view,
       this.controls,
-      h("p", { class: "strip-arrow", "aria-hidden": "true" }, "↓ the stream, cut into tokens"),
+      h("p", { class: "strip-arrow", "aria-hidden": "true" }, "↓ the stream, cut into tokens: click one here or in the stream itself"),
       this.pieces,
       this.caption,
     );
@@ -104,6 +105,7 @@ export class Strip {
     this.view.replaceChildren();
     this.controls.replaceChildren();
     this.marks = [];
+    this.chars = [];
 
     const { n, starts, lengths, pieces } = cut;
     if (dom.kind === "text" || dom.kind === "dna") this.buildSequence(payload as string, starts, lengths, dom.kind);
@@ -144,8 +146,17 @@ export class Strip {
     this.buttons[next]?.focus();
   }
 
+  /** Clicking a piece of the stream selects its token, as clicking its button
+   *  does. The buttons stay the keyboard's way in, so focus goes there. */
+  private pick(el: Element, j: number): void {
+    el.addEventListener("click", () => {
+      this.store.set({ token: j });
+      this.buttons[j]?.focus({ preventScroll: true });
+    });
+  }
+
   private buildSequence(stream: string, starts: number[], lengths: number[], kind: string): void {
-    const { el, spans } = sequenceBackdrop(stream, `tokens-${kind}`);
+    const { el, chars, spans } = sequenceBackdrop(stream, `tokens-${kind}`);
     const rows = spanRows(starts, lengths);
     const nRows = Math.max(...rows) + 1;
     const layers = Array.from({ length: nRows }, () => h("div", { class: "span-row" }));
@@ -156,9 +167,15 @@ export class Strip {
         "aria-hidden": "true",
       });
       this.marks[j] = mark;
+      this.pick(mark, j);
       layers[rows[j]].append(mark);
     });
     spans.replaceChildren(...layers);
+    chars.forEach((c, at) => {
+      const j = tokenAt(starts, lengths, at);
+      if (j !== null) this.pick(c, j);
+      this.chars.push({ el: c, tokens: new Set(starts.flatMap((from, k) => (from <= at && at < from + lengths[k] ? [k] : []))) });
+    });
     this.view.append(el);
   }
 
@@ -176,6 +193,7 @@ export class Strip {
       const w = (cut.lengths[j] / pay.samples) * WAVE_W;
       const g = s("g", { class: "frame-mark" }, s("rect", { x, y: 0, width: w, height: WAVE_H }), s("line", { x1: x, x2: x, y1: 0, y2: WAVE_H }));
       this.marks[j] = g;
+      this.pick(g, j);
       return g;
     });
     cuts.replaceChildren(...marks);
@@ -214,6 +232,7 @@ export class Strip {
     for (let j = 0; j < cut.n; j++) {
       const cell = h("div", { class: "patch-mark", "aria-hidden": "true" });
       this.marks[j] = cell;
+      this.pick(cell, j);
       grid.append(cell);
     }
     el.append(grid);
@@ -230,6 +249,7 @@ export class Strip {
       b.tabIndex = on ? 0 : -1;
     });
     this.marks.forEach((m, j) => m.classList.toggle("is-selected", j === sel));
+    this.chars.forEach((c) => c.el.classList.toggle("is-selected", c.tokens.has(sel)));
     this.pieces.setAttribute("aria-activedescendant", String(sel));
   }
 }

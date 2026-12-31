@@ -71,6 +71,12 @@ const SHORT: Record<string, string> = {
   patches4: "4×4",
 };
 
+/** What the letters stand for. The page has to say it: this is the first place a
+ *  student meets the term. */
+const bpeDefinition = (dom: Domain): string =>
+  `Byte-pair encoding: start from single ${dom.kind === "text" ? "characters" : "bases"}, find the adjacent pair that occurs most often in the corpus, ` +
+  "join it into one new piece everywhere, and repeat. Each repeat is one merge.";
+
 /** The BPE card says where it actually is, not where the snapshot's stop was. */
 function bpeNote(dom: Domain, at: number, total: number): string {
   if (at === 0) return "No merges yet, so every piece is a single character: this is exactly the character cut.";
@@ -126,6 +132,7 @@ export function mountAct1(cards: HTMLElement, cost: HTMLElement, store: Store, d
           { type: "button", class: "cut-card", "aria-pressed": String(on) },
           h("span", { class: "cut-title" }, p.live ? `BPE, after ${k(st)} of ${total} merges` : t.title),
           h("span", { class: "cut-nums" }, `${fmt(p.tokens, p.tokens < 100 ? 1 : 0)} ${plural(noun)} · ${vocab}`),
+          p.live ? h("span", { class: "cut-def" }, bpeDefinition(d)) : null,
           h("span", { class: "cut-note" }, ...em(p.live ? bpeNote(d, k(st), total) : (TAKEAWAY[t.name] ?? t.note))),
         );
         card.addEventListener("click", () => store.set({ cut: t.name }));
