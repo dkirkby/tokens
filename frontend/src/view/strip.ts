@@ -18,7 +18,7 @@ import { shippedCut, type Cut } from "../model/act1";
 import { isVocab, tokenization } from "../model/snapshot";
 import type { Domain, WindowTokenization } from "../model/types";
 import type { Act, Cause, State, Store } from "../state";
-import { h, s } from "./dom";
+import { em, h, s } from "./dom";
 import { audioBackdrop, loadPcm, Player, wavePath, WAVE_H, WAVE_W, type AudioPayload } from "./tokens/audio";
 import { drawField, imageBackdrop, type ImagePayload } from "./tokens/image";
 import { plural, tokenNoun } from "./tokens/names";
@@ -27,12 +27,42 @@ import { sequenceBackdrop, spanRows, tokenAt } from "./tokens/sequence";
 /** A cut an Act computed itself, with a key that changes when the cut does. */
 export type CutSource = (st: State) => { cut: Cut; key: string } | null;
 
+/** Where these sentences came from, and where the training ones did. A student
+ *  reads a sentence expecting its order to matter; to this tool it does not. */
+function corpusNote(dom: Domain): HTMLElement[] {
+  if (!dom.corpus) return [];
+  const { sentences, example, ambiguous, filler } = dom.corpus;
+  const total = tokenization(dom, "words");
+  if (!isVocab(total)) return [];
+  const cues = total.vocab_size - ambiguous.length - filler;
+  return [
+    h(
+      "p",
+      { class: "panel-sub" },
+      h("strong", {}, "Where the sentences come from. "),
+      ...em(
+        `These ${dom.streams.length} were written for this page, using only the ${total.vocab_size} words this tool knows: ` +
+          `${ambiguous.length} ambiguous ones (*${ambiguous.join(", ")}*), ${cues} cue words that settle which sense is meant, and ${filler} everyday words.`,
+      ),
+    ),
+    h(
+      "p",
+      { class: "panel-sub" },
+      ...em(
+        `Training used ${sentences.toLocaleString("en-US")} others, thrown together by a program from the same words, such as “*${example.trim()}*”. ` +
+          "Their word order means nothing, and nothing here uses it: training sees only which words share a sentence.",
+      ),
+    ),
+  ];
+}
+
 export class Strip {
   readonly el: HTMLElement;
   private view = h("div", { class: "token-view" });
   private pieces = h("div", { class: "piece-row", role: "listbox", "aria-label": "Tokens" });
   private controls = h("div", { class: "strip-controls" });
   private caption = h("p", { class: "strip-caption" });
+  private note = h("div", { class: "strip-note" });
   private buttons: HTMLButtonElement[] = [];
   private marks: (HTMLElement | SVGElement)[] = [];
   private chars: { el: HTMLElement; tokens: Set<number> }[] = [];
@@ -52,6 +82,7 @@ export class Strip {
       h("p", { class: "strip-arrow", "aria-hidden": "true" }, "↓ the stream, cut into tokens: click one here or in the stream itself"),
       this.pieces,
       this.caption,
+      this.note,
     );
     store.subscribe((st, prev, cause) => this.update(st, prev, cause));
     this.update(store.get(), null, "init");
@@ -88,6 +119,8 @@ export class Strip {
       this.build(st, cut);
       this.shown = full;
     }
+    // where the text came from matters once, where the streams are introduced
+    this.note.hidden = st.act !== 1 || !this.dom(st).corpus;
     this.mark(st);
   }
 
@@ -114,6 +147,8 @@ export class Strip {
 
     const noun = tokenNoun(dom, st.cut);
     const ids = isVocab(tok) && pieces ? tok.streams[st.stream].ids : null;
+
+    this.note.replaceChildren(...corpusNote(dom));
 
     // the pieces this cut produces
     this.buttons = [];

@@ -1,8 +1,12 @@
 # Stage 8 — changes after the instructor's review
 
-31 December 2026. The instructor worked through `WALKTHROUGH.md` and wrote notes. This is
-the first of three groups of changes: fixes, a selection color, and explanations that were
-missing. No pipeline or snapshot change; 108 vitest (6 new) and 54 pytest (3 new) pass.
+31 December 2026. The instructor worked through `WALKTHROUGH.md` and wrote notes. The
+changes come in three groups. Group 1 is fixes, a selection color, and explanations that
+were missing; group 2 is readable sentences. Group 3 is not started.
+
+# Group 1
+
+No pipeline or snapshot change.
 
 ## Fixed
 
@@ -79,11 +83,47 @@ The card now says what it is and why a rotation is allowed, and shows the agreem
 one: 0.144 at $d = 8$, against 0.889 with. For scale, shuffling the tokens first gives 0.21
 even after the best rotation; that number is not on the page yet.
 
-## Still to do
+# Group 2
 
-- **Group 2:** readable display sentences from the same 98 words. Five of the six text
-  streams contain no ambiguous word, although the summary line promises them.
+## Sentences a person can read
+
+The streams were drawn from the training corpus, which is bags of words: *rhythm tempo
+measure of then near then*. Five of the six had no ambiguous word, although the summary line
+promised one. They are now written by hand in `train.DISPLAY_TEXT`, from the same 98 words:
+
+1. the soprano and tenor **record** a vinyl album (music)
+2. the boxer saw the referee near the **ring** (sport)
+3. the jeweler saw a very old diamond **ring** (money)
+4. the tide was near the old sand **bar** (nature)
+5. the umpire saw the **pitch** near the mound (sport)
+6. the price **range** was very affordable (money)
+
+- `tests/test_stage8.py` holds each to one ambiguous word, cues of one sense, and words in
+  the vocabulary.
+- *ring* is there twice on purpose. It is one id and one row, and its neighbours mix trees
+  and boxing at 0.70 and below, where soprano's nearest is 0.999. The walkthrough ends its
+  text step on this, because it is the reason for attention.
+- Nothing was retrained: in the snapshot only the text streams, their ids, the summary and
+  a new `corpus` block changed. The tables are identical.
+- Act 1 now says where the sentences came from, that the 20,000 training sentences are
+  different ones, and that order is ignored. It shows one of them, the first of similar
+  length with an ambiguous word in it.
+
+## Shading, in words that hold in both themes
+
+"Darker is larger" was wrong in the dark theme, where larger values are lighter. The
+heatmaps and the image patch now say that a cell which *stands out more* is larger.
+
+## Tokens that have no score
+
+Every text stream now has an ambiguous word in it, which exposed an old error. The
+Neighbours panel scored any token with no group, or alone in its group, as "0% for this
+token". Purity leaves such tokens out, so they have no score. That covers the ambiguous and
+everyday words, and ATG, the first codon of every DNA stream and the only one for
+methionine. The panel now says why each is not scored, and says of an ambiguous word that
+its one row serves every sentence.
+
+# Still to do
+
 - **Group 3:** toggles for the best rotation, for note and echo labels, and for the sky with
   perfect seeing. The last makes "a patch belongs to no category anyone wrote down" false.
-- **"Darker is larger" is wrong in the dark theme**, where larger values are lighter. It is
-  said under every heatmap and under the image patch.

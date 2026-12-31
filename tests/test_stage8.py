@@ -1,6 +1,7 @@
-"""Stage 8: the two explanations the page gives in words, held to measurements.
+"""Stage 8: the two explanations the page gives in words, held to measurements,
+and the hand-written sentences, held to what the page says of them.
 
-Neither can be computed in the browser: one needs the training corpus, the other
+Neither explanation can be computed in the browser: one needs the training corpus, the other
 the audio descriptors. The views state them without a number for that reason.
 """
 
@@ -12,8 +13,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from tokens import corpus, embed, features
-from tokens.streams import echoes
+from tokens import corpus, embed, features, train
+from tokens.streams import echoes, text
 
 DATA = Path(__file__).resolve().parents[1] / "frontend" / "public" / "data"
 NEGATIVES = embed.SkipGramConfig().negatives
@@ -78,3 +79,23 @@ def test_a_small_slide_scrambles_the_samples_and_not_the_description():
     mean, spread = fa.reshape(-1, fa.shape[-1]).mean(0), fa.reshape(-1, fa.shape[-1]).std(0)
     assert cosine(a, b) < 0.2
     assert cosine((fa - mean) / spread, (fb - mean) / spread) > 0.98
+
+
+@pytest.mark.parametrize("sentence", train.DISPLAY_TEXT)
+def test_each_sentence_has_one_ambiguous_word_and_cues_that_agree(sentence):
+    """The summary line: "one ambiguous word, and the cues that fix its sense"."""
+    ws = sentence.split()
+    assert set(ws) <= set(text.VOCAB)
+    ambiguous = [w for w in ws if w in text.AMBIGUOUS]
+    assert len(ambiguous) == 1
+    own = {s for s, triple in enumerate(text.CUES[ambiguous[0]]) if set(triple) & set(ws)}
+    every = {s for a in text.AMBIGUOUS for s, triple in enumerate(text.CUES[a]) if set(triple) & set(ws)}
+    assert len(own) == 1  # a cue of this very word settles it
+    assert every == own  # and no other word in the sentence argues for another sense
+
+
+def test_the_sentences_cover_every_sense_and_repeat_one_word():
+    assert len(train.DISPLAY_TEXT) == train.DISPLAY_STREAMS
+    senses = {s for t in train.DISPLAY_TEXT for a in text.AMBIGUOUS for s, c in enumerate(text.CUES[a]) if set(c) & set(t.split())}
+    assert senses == set(range(text.N_SENSES))
+    assert sum("ring" in t.split() for t in train.DISPLAY_TEXT) == 2

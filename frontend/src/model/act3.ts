@@ -202,6 +202,12 @@ export function neighbourhood(V: Matrix, labels: number[] | null, i: number, k: 
   return { rows, label: mine, intruder: wrong ? wrong.label : null };
 }
 
+/** Whether purity scores this token at all: it needs a group, and someone else in
+ *  it. ATG is the only codon for methionine, so there is nothing for it to find. */
+export function isScored(labels: number[], i: number): boolean {
+  return labels[i] >= 0 && groupSize(labels, labels[i]) >= 2;
+}
+
 /** How many neighbours to ask for: a group's size less itself, so a perfect
  *  score means the group *is* the neighbourhood, as the gate defines it. */
 export function groupSize(labels: number[], label: number): number {

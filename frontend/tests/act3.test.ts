@@ -11,6 +11,7 @@ import {
   agreement,
   CURVE_FLOOR,
   curveShare,
+  isScored,
   describeProvenance,
   editCell,
   frameProof,
@@ -335,5 +336,21 @@ describe("the d = 2 curve the map explains", () => {
     const t = cut("dna", "codons2");
     expect(share(pretrained(t, 2)!.V)).toBeGreaterThan(CURVE_FLOOR);
     expect(t.embedding!.purity.amino["2"]).toBeLessThan(t.embedding!.chance.amino + 5);
+  });
+});
+
+describe("a token purity leaves out", () => {
+  const labels = (dom: "text" | "dna", name: string, group: string) => {
+    const t = byId.get(dom)!.tokenizations.find((x) => x.name === name) as VocabTokenization;
+    return { t, L: t.groups![group].labels };
+  };
+
+  it("is one with no group, or alone in its group: neither has a score of 0", () => {
+    const words = labels("text", "words", "category");
+    for (const w of [...byId.get("text")!.corpus!.ambiguous, "the"]) expect(isScored(words.L, words.t.vocab.indexOf(` ${w}`)), w).toBe(false);
+    expect(isScored(words.L, words.t.vocab.indexOf(" soprano"))).toBe(true);
+    const codons = labels("dna", "codons", "amino");
+    for (const c of ["ATG", "TGG", "TAA"]) expect(isScored(codons.L, codons.t.vocab.indexOf(c)), c).toBe(false);
+    expect(isScored(codons.L, codons.t.vocab.indexOf("CGC"))).toBe(true);
   });
 });

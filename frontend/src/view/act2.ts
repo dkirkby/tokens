@@ -42,7 +42,7 @@ import type { Domain, Matrix, Tokenization, Vector, VocabTokenization, WindowTok
 import type { State, Store } from "../state";
 import { setPanelTitle } from "./acts";
 import { em, fmt, h } from "./dom";
-import { barRow, heatmap } from "./matrix";
+import { barRow, heatmap, SHADE_NOTE } from "./matrix";
 import { plural, tokenNoun } from "./tokens/names";
 
 const KATEX_OPTS = { throwOnError: false, strict: "ignore" as const };
@@ -273,13 +273,13 @@ export function mountAct2(
       "div",
       {},
       grid,
-      // the sky field draws bright pixels bright; this draws large numbers dark,
-      // because here they are numbers, so the inversion has to be said
+      // the sky field always draws bright pixels bright; this shades numbers, so in
+      // the light theme a bright star is dark here, and the shading has to be said
       h(
         "p",
         { class: "panel-sub" },
         `${side} × ${side} = ${tok.n_features} pixels, laid out as the ${tokenNoun(d, tok.name)} itself. ` +
-          "Darker is a larger value, so a bright star reads here as a dark cell.",
+          "The more a cell stands out, the larger its number, so a bright star is the cell that stands out most.",
       ),
     );
   };
@@ -420,7 +420,7 @@ export function mountAct2(
           ),
         ),
         map,
-        h("p", { class: "panel-sub" }, `Darker is larger; a hatched cell is negative. Row ${id} is this ${noun}'s.`),
+        h("p", { class: "panel-sub" }, `${SHADE_NOTE} Row ${id} is this ${noun}'s.`),
         barRow(check.product, `The ${cols} numbers of row ${id}`),
         h(
           "p",

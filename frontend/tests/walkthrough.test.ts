@@ -42,9 +42,9 @@ describe("WALKTHROUGH.md", () => {
 
   it("quotes the token counts and vocabulary sizes it tabulates", () => {
     const counts: [DomainId, string, number, number | null][] = [
-      ["text", "words", 6, 98],
-      ["text", "chars", 40, 27],
-      ["text", "bpe_half", 11, 131],
+      ["text", "words", 8, 98],
+      ["text", "chars", 43, 27],
+      ["text", "bpe_half", 18, 131],
       ["dna", "bases", 78, 4],
       ["dna", "codons", 26, 64],
       ["dna", "codons1", 27, 68],
@@ -76,14 +76,18 @@ describe("WALKTHROUGH.md", () => {
   });
 
   it("quotes Act 2's distances and its exact lookup", () => {
-    const s = sampleTokens(words, 0, 0);
+    const s = sampleTokens(words, 0, 1); // t2, soprano
+    expect(s.map((i) => words.vocab[i].trim())).toEqual(["soprano", "the", "and", "tenor"]);
     const oh = offDiagonal(oneHotDistances(s, words.vocab.length));
     expect(oh[0]).toBeCloseTo(Math.SQRT2, 4); // "exactly √2 = 1.4142"
     expect(spread(oh)).toBe(0);
     const rd = offDiagonal(rowDistances(table(words, 8)!, s));
-    expect(Math.min(...rd)).toBeCloseTo(0.163, 3);
-    expect(Math.max(...rd)).toBeCloseTo(3.051, 3);
-    expect(spread(rd)).toBeCloseTo(2.889, 3);
+    expect(Math.min(...rd)).toBeCloseTo(0.125, 3);
+    expect(Math.max(...rd)).toBeCloseTo(3.048, 3);
+    expect(spread(rd)).toBeCloseTo(2.923, 3);
+    const m = rowDistances(table(words, 8)!, s);
+    expect(m[0][3]).toBeCloseTo(0.252, 3); // soprano to tenor
+    expect(m[0][1]).toBeCloseTo(2.898, 3); // soprano to the
     expect(lookupCheck(table(words, 8)!, s[0]).maxDiff).toBe(0); // "exactly 0"
   });
 
@@ -127,6 +131,26 @@ describe("WALKTHROUGH.md", () => {
     expect(full.rows.filter((r) => !r.same).map((r) => words.vocab[r.index].trim())).toEqual([
       "range", "valley", "glacier", "budget", "peak",
     ]);
+  });
+
+  it("quotes the sentences it prints, and the one training sentence", () => {
+    const flat = guide.replace(/\s+/g, " ");
+    const text = byId.get("text")!;
+    for (const i of [0, 1, 2]) expect(flat).toContain((text.streams[i].payload as string).trim());
+    expect(flat).toContain(text.corpus!.example.trim());
+    expect(flat).toContain(`${text.corpus!.sentences.toLocaleString("en-US")} that everything was trained on`);
+  });
+
+  it("says one row serves both rings, and names its neighbours", () => {
+    const id = words.vocab.indexOf(" ring");
+    expect(id).toBe(5);
+    for (const stream of [1, 2]) expect(words.streams[stream].ids[7]).toBe(id); // s2/t8 and s3/t8
+    const V = pretrained(words, 8)!.V;
+    const L = words.groups!.category.labels;
+    const near = neighbourhood(V, L, id, 6).rows;
+    expect(near.map((r) => words.vocab[r.index].trim())).toEqual(["oak", "bark", "pitch", "punch", "referee", "boxer"]);
+    expect(near[0].similarity).toBeCloseTo(0.7, 3); // "none is closer than 0.700"
+    expect(neighbourhood(V, L, words.vocab.indexOf(" soprano"), 1).rows[0].similarity).toBeCloseTo(0.999, 3);
   });
 
   it("quotes the reading-frame figures that make its central point", () => {

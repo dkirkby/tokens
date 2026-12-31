@@ -16,6 +16,10 @@ const BAR_H = 134;
 const TICK_Y = BAR_H - 4; // the row of dimension numbers, which nothing may overlap
 const VALUE_FLOOR = TICK_Y - 10; // as low as a negative bar's value label may sit
 
+/** How to read the shading, in words that hold in both themes: a larger number is
+ *  darker on the light surface and lighter on the dark one. */
+export const SHADE_NOTE = "The more a cell stands out, the larger its number; a hatched cell is negative.";
+
 /** A heatmap cell, sized for the matrix: a table of a few hundred rows wants
  *  thin ones and scrolls, an 8 by 8 projection wants room to be read. */
 export function cellSize(rows: number, cols: number): { cell: number; row: number } {

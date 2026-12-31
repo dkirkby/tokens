@@ -179,6 +179,7 @@ a { color: inherit; }
 .token-view { min-height: 40px; }
 .strip-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .strip-arrow, .strip-caption { margin: 0; }
+.strip-note:empty { display: none; }
 
 /* Text and DNA: the characters, with the cut drawn beneath them. The cells
    divide the panel's width, so a stream of any length fits without scrolling

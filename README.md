@@ -103,8 +103,10 @@ trained. It may also carry:
 
 Text and DNA also ship `alphabet`, `merges` (the learned BPE merge list) and
 `bpe_curve`: the vocabulary size and mean sequence length after each merge, measured
-over the corpus. Act 1's Merge button walks that curve. Text ships `merges_to_words`,
-and DNA ships `genetic_code`.
+over the corpus. Act 1's Merge button walks that curve. DNA ships `genetic_code`. Text ships
+`merges_to_words` and `corpus`: how many `sentences` it trained on, one `example` of them,
+its `ambiguous` words and its count of `filler` words. Text's six streams are written by
+hand (`train.DISPLAY_TEXT`), not drawn from that corpus.
 
 ### Golden fixtures
 

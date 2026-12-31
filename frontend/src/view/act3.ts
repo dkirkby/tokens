@@ -31,6 +31,7 @@ import {
   frameProof,
   groupSize,
   hasLearned,
+  isScored,
   judge,
   neighbourhood,
   pretrained,
@@ -49,7 +50,7 @@ import { isVocab, tokenization } from "../model/snapshot";
 import type { Domain, Groups, Matrix, Tokenization, VocabTokenization, WindowTokenization } from "../model/types";
 import type { DomainId, State, Store } from "../state";
 import { em, fmt, h, s } from "./dom";
-import { heatmap } from "./matrix";
+import { heatmap, SHADE_NOTE } from "./matrix";
 import { plural, tokenNoun } from "./tokens/names";
 
 const MAP_W = 300;
@@ -203,7 +204,7 @@ export function mountAct3(bodies: HTMLElement[], cards: HTMLElement, store: Stor
       h(
         "p",
         { class: "panel-sub" },
-        `Darker is larger; a hatched cell is negative. Row ${i} is `,
+        `${SHADE_NOTE} Row ${i} is `,
         h("code", { class: "piece-inline" }, piece(d, tok.vocab[i])),
         ".",
       ),
@@ -326,8 +327,8 @@ export function mountAct3(bodies: HTMLElement[], cards: HTMLElement, store: Stor
     const picked = vocab ? selectedId(st, tok as VocabTokenization) : selectedWindow(st, win);
     // purity counts a group's size less itself; the list shows at most six of
     // them, but the score and the map's intruder are about all of them
-    const fullSize =
-      groups && groups.labels[picked] >= 0 ? Math.max(1, groupSize(groups.labels, groups.labels[picked]) - 1) : NEIGHBOURS;
+    const partners = groups && isScored(groups.labels, picked) ? groupSize(groups.labels, groups.labels[picked]) - 1 : 0;
+    const fullSize = partners || NEIGHBOURS;
     const full = neighbourhood(V, groups?.labels ?? null, picked, fullSize);
     const near = { ...full, rows: full.rows.slice(0, NEIGHBOURS) };
     const name = (i: number) =>
@@ -381,7 +382,11 @@ export function mountAct3(bodies: HTMLElement[], cards: HTMLElement, store: Stor
       { class: "map-legend" },
       legendItem("selected", `${name(picked)} — the selected ${tokenNoun(d, st.cut)}`),
       groups && mine >= 0 ? legendItem("mine", `${groups.names[mine]} — this ${tokenNoun(d, st.cut)}'s ${GROUP_NOUN[groupKey!] ?? groupKey}`) : null,
-      groups && other !== null ? legendItem("other", `${groups.names[other]} — the nearest one that is not`) : null,
+      groups && other !== null ? legendItem(
+            "other",
+            // a token with no group of its own has no "one that is not"
+            `${groups.names[other]} — ${mine >= 0 ? "the nearest one that is not" : `the nearest ${GROUP_NOUN[groupKey!] ?? groupKey} to it`}`,
+          ) : null,
       legendItem("rest", groups ? "every other token" : `the other ${plural(tokenNoun(d, st.cut))} of this stream`),
     );
 
@@ -465,7 +470,9 @@ export function mountAct3(bodies: HTMLElement[], cards: HTMLElement, store: Stor
       ...near.rows.map((r) =>
         h(
           "li",
-          { class: groups ? (r.same ? "is-same" : "is-other") : "" },
+          // with no group of its own a token has no strangers: only the group
+          // the map draws is marked
+          { class: !groups ? "" : r.same ? "is-same" : near.label >= 0 || (r.label >= 0 && r.label === full.intruder) ? "is-other" : "" },
           h("span", { class: "near-name" }, name(r.index)),
           groups && r.label >= 0 ? h("span", { class: "near-group" }, groups.names[r.label]) : null,
           h("span", { class: "near-sim" }, fmt(r.similarity, 3)),
@@ -501,7 +508,9 @@ export function mountAct3(bodies: HTMLElement[], cards: HTMLElement, store: Stor
         named.push(h("code", { class: "piece-inline" }, name(r.index)), ` is ${r.label >= 0 ? groups.names[r.label] : "in no group"}`);
       });
       parts.push(
-        wrong.length === 0
+        !isScored(groups.labels, picked)
+          ? unscored(d, name(picked), (tok as VocabTokenization).vocab[picked], noun2, groups, picked)
+          : wrong.length === 0
           ? h("p", { class: "panel-note" }, `${lead}All ${full.rows.length} of those share it: a perfect ${share}% for this token.`)
           : h(
               "p",
@@ -525,6 +534,28 @@ export function mountAct3(bodies: HTMLElement[], cards: HTMLElement, store: Stor
       );
     }
     nearPanel.replaceChildren(...(parts.filter(Boolean) as HTMLElement[]));
+  };
+
+  /** A token in no group, or alone in its group, has no score: purity leaves it
+   *  out, and that is not the same as a score of 0. */
+  const unscored = (d: Domain, shown: string, token: string, noun: string, groups: Groups, i: number): HTMLElement => {
+    const n = groups.names.length; // the ambiguous words have a sense in every category
+    const label = groups.labels[i];
+    const ambiguous = d.corpus?.ambiguous.includes(token.trim()) ?? false;
+    return h(
+      "p",
+      { class: "panel-note" },
+      h("code", { class: "piece-inline" }, shown),
+      ...em(
+        label >= 0
+          ? ` is the only one with ${noun} ${groups.names[label]}, so there is no partner for it to be near, and it is not scored. ` +
+              "The figures below are over the tokens that have one."
+          : ambiguous
+          ? ` is one of the ambiguous words: it has a sense in all ${n} categories, so there is no one category to score it against. ` +
+              "It is still *one* row, the same row in every sentence, whichever sense the sentence means."
+          : ` has no ${noun} of its own, so it is not scored. The figures below are over the tokens that have one.`,
+      ),
+    );
   };
 
   const purityTable = (j: Judgement, d: number, noun: string, seed: number): HTMLElement => {

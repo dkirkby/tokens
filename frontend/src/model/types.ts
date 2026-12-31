@@ -73,6 +73,8 @@ export interface Domain {
   summary: string;
   streams: { id: string; payload: unknown; amino_acids?: number[] }[];
   tokenizations: Tokenization[];
+  /** Text only: the sentences the tables were trained on, which are not the ones shown. */
+  corpus?: { sentences: number; example: string; ambiguous: string[]; filler: number };
   alphabet?: string[];
   merges?: [string, string][];
   merges_to_words?: number;

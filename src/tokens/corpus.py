@@ -67,6 +67,14 @@ def text_corpus() -> tuple[list[str], list[np.ndarray]]:
     return [cuts.text_stream(s) for s in sentences], sentences
 
 
+def text_example() -> str:
+    """One training sentence to show beside the hand-written ones: the first of a
+    similar length that has an ambiguous word in it."""
+    ambiguous = {text_mod.INDEX[w] for w in text_mod.AMBIGUOUS}
+    streams, ids = text_corpus()
+    return next(s for s, i in zip(streams, ids) if 6 <= len(i) <= 9 and ambiguous & set(i.tolist()))
+
+
 def _cue_groups() -> tuple[np.ndarray, np.ndarray, tuple[str, ...]]:
     """Per word id: its category, and its (word, sense) triple; -1 for the rest."""
     category = np.full(len(text_mod.VOCAB), -1, dtype=np.int64)

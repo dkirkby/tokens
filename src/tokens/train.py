@@ -49,6 +49,20 @@ EMBEDDED = ("text/words", "text/bpe_half", "dna/codons0", "dna/codons1", "dna/co
 
 # Display streams: fewer and shorter than the training corpus, so a strip fits a screen.
 DISPLAY_STREAMS = 6
+
+# The text on screen is written by hand, not drawn from the corpus. The corpus is
+# bags of words, so its sentences read as word salad and invite a student to look
+# for an order that is not there. These use only its 98 words, and each has one
+# ambiguous word beside cues that settle its sense. *ring* appears twice, in two
+# senses: one row of the table, whichever sentence it is in.
+DISPLAY_TEXT = (
+    "the soprano and tenor record a vinyl album",
+    "the boxer saw the referee near the ring",
+    "the jeweler saw a very old diamond ring",
+    "the tide was near the old sand bar",
+    "the umpire saw the pitch near the mound",
+    "the price range was very affordable",
+)
 DISPLAY_SEED = 4
 DNA_DISPLAY_CODONS = 24
 
@@ -107,16 +121,10 @@ def step_batch(key: str) -> dict[str, np.ndarray]:
 
 
 def display_text() -> list[np.ndarray]:
-    """Sentences long enough to be worth cutting, from the corpus the embedding was fitted on."""
+    """The hand-written sentences, as word ids: a word outside the vocabulary raises here."""
     from .streams import text as text_mod
 
-    rng = np.random.default_rng([1000, DISPLAY_SEED])
-    out = []
-    while len(out) < DISPLAY_STREAMS:
-        for s in text_mod.background_corpus(64, rng):
-            if 6 <= len(s) <= 9 and len(out) < DISPLAY_STREAMS:
-                out.append(s)
-    return out
+    return [np.array([text_mod.INDEX[w] for w in s.split()]) for s in DISPLAY_TEXT]
 
 
 def display_dna():

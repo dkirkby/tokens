@@ -81,21 +81,32 @@ better than another?
 
 <https://dkirkby.github.io/tokens/#act1/text/s1>
 
-Stream 1 is six words: *soprano vocal tenor yesterday and small*. The **Ways to cut
-it** panel offers four cuts of that same stream. **Words** is selected: 6 tokens, from
+Stream 1 is eight words: *the soprano and tenor record a vinyl album*. The **Ways to cut
+it** panel offers four cuts of that same stream. **Words** is selected: 8 tokens, from
 a vocabulary of 98.
 
 Under the token row, the pieces are laid end to end and compared with the original.
 They match exactly. Keep checking that line as you change cuts — it is the claim that
 all of these are *valid*, not just different.
 
-### Step 2: the same stream, forty tokens
+Read the note below it too. The six sentences here were written for you to read, but the
+20,000 that everything was trained on were not: a program threw them together from the same
+98 words, and they look like *enterprise growth scale a by near there*. You expect the order
+of words in a sentence to matter. Here it does not. Training sees only which words share a
+sentence.
+
+Each sentence has one **ambiguous word**, *record* in this one, with other words around it
+that settle its meaning: *vinyl* and *album* make it the musical kind. Those cue words come
+in four **sense categories**: music, sport, nature and money. Act 3 uses the categories to
+check what was learned.
+
+### Step 2: the same stream, forty-three tokens
 
 <https://dkirkby.github.io/tokens/#act1/text/s1/chars>
 
-Click **Characters**. The same sentence is now 40 tokens from a vocabulary of 27 (26
+Click **Characters**. The same sentence is now 43 tokens from a vocabulary of 27 (26
 letters and a space, shown as `␣`). Nothing was lost — the reassembled line still
-matches — but the trade has flipped: a tiny vocabulary bought a sequence almost seven
+matches — but the trade has flipped: a tiny vocabulary bought a sequence more than five
 times longer, and a word is now spread across many tokens.
 
 Neither cut is wrong. They sit at opposite ends of one axis.
@@ -199,9 +210,9 @@ without one, **Measurements → Distances → The projection**.
 
 ### Step 1: an id is a name, not a quantity
 
-<https://dkirkby.github.io/tokens/#act2/text/s1/t1>
+<https://dkirkby.github.io/tokens/#act2/text/s1/t2>
 
-Click the first token, `␣soprano`. The Ids panel shows its position in the vocabulary:
+Click the second token, `␣soprano`. The Ids panel shows its position in the vocabulary:
 **id 18 of 98**.
 
 The temptation is to feed 18 into the arithmetic. Don't: id 18 is not twice id 9, and
@@ -228,7 +239,7 @@ every distance between them:
 
 **Every pair is exactly $\sqrt{2} = 1.4142$ apart. The spread is 0.**
 
-`␣soprano` is exactly as far from `␣vocal` as it is from `␣yesterday`. One-hot is not
+`␣soprano` is exactly as far from `␣tenor` as it is from `␣the`. One-hot is not
 *wrong*; it simply has no way to say that two tokens are alike. And it spends 98
 numbers to say it.
 
@@ -249,8 +260,8 @@ the lookup *is* a matrix multiply, so it trains like everything else.)
 
 Now go back to the **One-hot** panel, where a second set of distances sits below the
 first. The same four tokens, as rows of the table, are
-**0.163 to 3.051 apart — a spread of 2.889**, where one-hot's spread was 0. The table
-has room to say that some tokens are alike and others are not.
+**0.125 to 3.048 apart — a spread of 2.923**, where one-hot's spread was 0. Now `␣soprano`
+is 0.252 from `␣tenor` and 2.898 from `␣the`. The table has room to say that some tokens are alike and others are not.
 
 What it actually says is Act 3.
 
@@ -409,7 +420,7 @@ bad one.** That is the single most important sentence in this tool.
 
 ### Step 8: text, where it works less cleanly
 
-<https://dkirkby.github.io/tokens/#act3/text/s1/t1>
+<https://dkirkby.github.io/tokens/#act3/text/s1/t2>
 
 Back to `␣soprano`. Its six nearest words are `␣vocal`, `␣tenor`, `␣choir`,
 `␣turntable`, `␣album`, `␣melody` — all music, all plausible.
@@ -423,6 +434,19 @@ The headline figure for the whole table is **75.7% against 17.5% chance** — 58
 above chance, from a model told nothing but which words keep company with which. That
 is a real result, and it is not 100%. The tool reports both, because a tool that only
 showed you the six good neighbours would be teaching you to trust the wrong thing.
+
+Now try an ambiguous word. *Ring* ends both stream 2, *the boxer saw the referee near the
+ring*, and stream 3, *the jeweler saw a very old diamond ring*:
+
+<https://dkirkby.github.io/tokens/#act3/text/s2/t8>
+
+<https://dkirkby.github.io/tokens/#act3/text/s3/t8>
+
+You know at once which ring is which. The table does not: `␣ring` is id 5 in both, so it is
+the same row, with the same neighbours, `␣oak`, `␣bark`, `␣pitch`, `␣punch`, `␣referee` and
+`␣boxer`. Trees and boxing are mixed, and none is closer than **0.700**, where soprano's
+nearest is at 0.999. One row has to serve every sense, so it settles between them. Letting
+the rest of the sentence decide is what attention is for, and that is the next tool.
 
 ### Step 9: two roads to the same place
 
@@ -502,6 +526,7 @@ flowchart LR
 | A projection hides most of what it shows | Act 3, 44.1% of the variance |
 | Only the table is stored | Act 3, provenance and Step |
 | The cut comes first | Act 3, the reading-frame card |
+| One row serves every sense of a word | Act 3, `ring` in streams 2 and 3 |
 | Two routes, one embedding | Act 3, Procrustes 0.889 |
 
 ### Questions to take away

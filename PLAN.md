@@ -107,6 +107,10 @@ each piece. Both end as $n \times d$.
   to measure. The cost, accepted: the sentences are bags of words, so BPE finds whole
   words and a few shared endings and little else. The UI says that, rather than
   implying subwords are richer than they are here.
+- **The six sentences on screen are written by hand** (Stage 8), from the same 98 words:
+  one ambiguous word each, with cues that settle it. The corpus's own sentences read as
+  word salad and suggest an order that matters. The page says which are which, and shows
+  one training sentence.
 
 ### 2.2 DNA (discrete) — synthetic coding sequences
 
