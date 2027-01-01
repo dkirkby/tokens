@@ -20,7 +20,7 @@ import type { Domain, WindowTokenization } from "../model/types";
 import type { Act, Cause, DomainId, State, Store } from "../state";
 import { em, h, s } from "./dom";
 import { audioBackdrop, eventRows, eventText, loadPcm, Player, wavePath, WAVE_H, WAVE_W, type AudioPayload } from "./tokens/audio";
-import { drawField, imageBackdrop, objectLabels, objectText, type ImagePayload } from "./tokens/image";
+import { drawField, imageBackdrop, objectLabels, objectText, STRETCH_NOTE, type ImagePayload } from "./tokens/image";
 import { plural, tokenNoun, TRUTH_LABEL } from "./tokens/names";
 import { sequenceBackdrop, spanRows, tokenAt } from "./tokens/sequence";
 
@@ -303,6 +303,7 @@ export class Strip {
     const labels = objectLabels(pay);
     el.append(grid, labels);
     this.view.append(el);
+    const plain = h("p", { class: "panel-sub truth-note" }, STRETCH_NOTE);
     this.truthSwitch(
       dom,
       TRUTH_LABEL.image,
@@ -311,9 +312,11 @@ export class Strip {
         "Cosmic rays hit the camera itself, so they are never blurred. *The tokens are still cut from the blurred, noisy image.*",
       (on) => {
         labels.hidden = !on;
-        drawField(canvas, on ? pay.sharp : pay.pixels, pay.objects);
+        drawField(canvas, on ? pay.sharp : pay.pixels, pay.objects, dom.stretch!);
+        plain.hidden = on;
       },
     );
+    this.controls.append(plain);
   }
 
   // ---- selection ---------------------------------------------------------

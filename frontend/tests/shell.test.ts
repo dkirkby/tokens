@@ -157,12 +157,26 @@ describe("what the strip draws", () => {
 
   it("the sky field's gray ramp is monotone and uses the full range", () => {
     const pay = byId.get("image")!.streams[0].payload as ImagePayload;
-    const g = grayLevels(pay.pixels, whiteLevel(pay.pixels, pay.objects));
+    const g = grayLevels(pay.pixels, whiteLevel(pay.pixels, pay.objects), byId.get("image")!.stretch!);
     const flat = pay.pixels.flat();
     expect(Math.min(...g)).toBe(0);
     expect(Math.max(...g)).toBe(255);
     for (let i = 1; i < flat.length; i++) {
       if (flat[i] > flat[i - 1]) expect(g[i]).toBeGreaterThanOrEqual(g[i - 1]);
+    }
+  });
+
+  it("every galaxy stands out from the empty sky", () => {
+    const image = byId.get("image")!;
+    for (const s of image.streams) {
+      const pay = s.payload as ImagePayload;
+      const g = grayLevels(pay.pixels, whiteLevel(pay.pixels, pay.objects), image.stretch!);
+      const cell = (j: number) => [...g].filter((_, i) => Math.floor(Math.floor(i / 32) / 8) * 4 + Math.floor((i % 32) / 8) === j);
+      const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
+      const sky = mean(pay.objects.flatMap((o, j) => (o === null ? cell(j) : [])));
+      pay.objects.forEach((o, j) => {
+        if (o === "galaxy") expect(Math.max(...cell(j)) - sky, `${s.id} patch ${j + 1}`).toBeGreaterThan(60);
+      });
     }
   });
 
