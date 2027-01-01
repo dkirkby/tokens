@@ -1,8 +1,9 @@
 # Stage 8 — changes after the instructor's review
 
 31 December 2026. The instructor worked through `WALKTHROUGH.md` and wrote notes. The
-changes come in three groups. Group 1 is fixes, a selection color, and explanations that
+changes come in four groups. Group 1 is fixes, a selection color, and explanations that
 were missing; group 2 is readable sentences. Group 3 is three switches.
+Group 4 follows changes made in `../attention`.
 
 # Group 1
 
@@ -160,6 +161,24 @@ real reason there is no purity is that nothing was trained, and it says that now
 walkthrough uses the labels to show the untrained route working: in stream 2 the star's
 nearest patch is the only other star (0.874), then a compact galaxy (0.742), then nothing
 above 0.2.
+
+# Group 4: in step with `../attention`
+
+Four changes that follow that tool's own review (its `notes/stage9.md`).
+
+- **One echo delay per clip.** `../attention` changed its generator and this copy had not
+  followed: in stream 1 the echoes came 5, 6 and 7 frames after their notes. The copy is now at
+  `86d9909`. Stream 1 keeps its onsets, and its five echoes all come 7 frames later. The audio
+  projection was refitted and the clips republished; no other domain's data changed. The handoff
+  test did not catch the drift, because it compares features of whatever clips the copy makes,
+  so a new test compares the generators' code where `../attention` is checked out.
+- The 98% and 84% echo-matching figures in Group 1 were measured on the old clips.
+- **White is set by the brightest star or galaxy.** A cosmic ray set it in five of the six
+  fields. In stream 2 the star in patch 11 now peaks at gray level 220, where it was 97.
+  Display only: the features are unchanged.
+- **Label notes and echoes** no longer moves when pressed: the two rows of letters keep
+  their room when hidden.
+- The *ring* step of the walkthrough links to `../attention` with *ring* as the target.
 
 # Left open
 

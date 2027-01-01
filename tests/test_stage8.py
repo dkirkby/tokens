@@ -143,7 +143,8 @@ def test_notes_are_lettered_in_the_order_they_are_heard_and_echoes_follow():
         echo = [ev for ev in p["events"] if ev["kind"] == "echo"]
         assert [ev["note"] for ev in notes] == list(range(len(notes)))
         start = {ev["note"]: ev["start"] for ev in notes}
-        assert all(ev["start"] > start[ev["note"]] for ev in echo)
+        delays = {(ev["start"] - start[ev["note"]]) // echoes.SLOT for ev in echo}
+        assert len(delays) == 1 and min(delays) >= echoes.DELAY[0]  # one distant wall per clip
         # every labelled frame sounds, and every other one is only noise
         loud = (wave.reshape(echoes.N_FRAMES, -1) ** 2).mean(-1) > 4 * echoes.NOISE**2
         assert set(np.flatnonzero(loud)) == {ev["start"] // echoes.SLOT for ev in p["events"]}

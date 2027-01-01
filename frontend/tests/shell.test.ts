@@ -16,7 +16,7 @@ import {
   type DomainId,
   type State,
 } from "../src/state";
-import { grayLevels } from "../src/view/tokens/image";
+import { grayLevels, whiteLevel } from "../src/view/tokens/image";
 import { lowInCell, objectText, type ImagePayload } from "../src/view/tokens/image";
 import { spanRows, tokenAt } from "../src/view/tokens/sequence";
 import { shippedCut } from "../src/model/act1";
@@ -156,13 +156,25 @@ describe("what the strip draws", () => {
   });
 
   it("the sky field's gray ramp is monotone and uses the full range", () => {
-    const pay = byId.get("image")!.streams[0].payload as { pixels: number[][] };
-    const g = grayLevels(pay.pixels);
+    const pay = byId.get("image")!.streams[0].payload as ImagePayload;
+    const g = grayLevels(pay.pixels, whiteLevel(pay.pixels, pay.objects));
     const flat = pay.pixels.flat();
     expect(Math.min(...g)).toBe(0);
     expect(Math.max(...g)).toBe(255);
     for (let i = 1; i < flat.length; i++) {
       if (flat[i] > flat[i - 1]) expect(g[i]).toBeGreaterThanOrEqual(g[i - 1]);
+    }
+  });
+
+  it("a star or a galaxy sets white in every field, never a cosmic ray", () => {
+    for (const s of byId.get("image")!.streams) {
+      const pay = s.payload as ImagePayload;
+      for (const px of [pay.pixels, pay.sharp]) {
+        const white = whiteLevel(px, pay.objects);
+        const at = px.flat().indexOf(white);
+        const cell = Math.floor(Math.floor(at / 32) / 8) * 4 + Math.floor((at % 32) / 8);
+        expect(["star", "galaxy"]).toContain(pay.objects[cell]);
+      }
     }
   });
 

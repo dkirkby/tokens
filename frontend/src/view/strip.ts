@@ -232,7 +232,7 @@ export class Strip {
       TRUTH_LABEL.audio,
       "Each letter is one note. Filled: the note starts here. Dashed: its echo, quieter, at the same pitch but without the overtones. " +
         `An echo that would come after the end of the clip is missing. ${eventText(pay)}`,
-      (on) => (rows.hidden = !on),
+      (on) => rows.classList.toggle("is-off", !on), // keeps its room, so the button stays put
     );
 
     // the frame boundaries, in the waveform's own coordinates
@@ -311,7 +311,7 @@ export class Strip {
         "Cosmic rays hit the camera itself, so they are never blurred. *The tokens are still cut from the blurred, noisy image.*",
       (on) => {
         labels.hidden = !on;
-        drawField(canvas, on ? pay.sharp : pay.pixels);
+        drawField(canvas, on ? pay.sharp : pay.pixels, pay.objects);
       },
     );
   }

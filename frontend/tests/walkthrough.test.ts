@@ -160,7 +160,11 @@ describe("WALKTHROUGH.md", () => {
   it("says what the labelled streams hold", () => {
     const clip = byId.get("audio")!.streams[0].payload as AudioPayload;
     const inTen = clip.events.filter((ev) => ev.start === 9 * 1600).map((ev) => [ev.kind, String.fromCharCode(65 + ev.note)]);
-    expect(inTen).toEqual([["note", "F"], ["echo", "D"]]);
+    expect(inTen).toEqual([["note", "F"], ["echo", "B"]]);
+    // "every echo in this clip comes seven frames after its note"
+    const note = new Map(clip.events.filter((ev) => ev.kind === "note").map((ev) => [ev.note, ev.start]));
+    const delays = clip.events.filter((ev) => ev.kind === "echo").map((ev) => (ev.start - note.get(ev.note)!) / 1600);
+    expect(delays).toEqual([7, 7, 7, 7, 7]);
     const sky = byId.get("image")!.streams[1].payload as ImagePayload;
     expect(sky.objects[10]).toBe("star"); // patch 11
     expect(sky.objects[9]).toBe("galaxy"); // patch 10

@@ -133,7 +133,8 @@ three together.
 - **The handoff to `../attention` is measured, not asserted.** The 200 ms frame and 8×8
   patch cuts reproduce its features to one float32 ULP, and skip-gram agrees with its
   PPMI+SVD table by Procrustes. A test holds both; if one breaks, the two tools have
-  drifted apart and that is the bug.
+  drifted apart and that is the bug. Where `../attention` is checked out beside this
+  repository, a test also compares the copied echo and sky generators with its own.
 - **Nothing animates without a click.** Reduced motion turns animation off.
 - **View copy is plain DOM, not markdown.** `*emphasis*` reaches the student as
   asterisks unless it goes through `em()` in `view/dom.ts`. `␣` and token text belong in

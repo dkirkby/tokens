@@ -1,7 +1,7 @@
 // The sky field: the 32×32 image on a canvas, with the current cut's patches
 // as buttons over it. The snapshot ships the pixels already asinh-stretched —
 // the same numbers the features are computed from — so what the class sees is
-// what the tokens were made of.
+// what the tokens were made of, except that cosmic rays are clipped to white.
 //
 // Adapted from ../attention/src/view/tokens/image.ts, where the patch size was
 // fixed at 8×8; here it is the choice under study.
@@ -20,23 +20,33 @@ export interface ImagePayload {
   seeing: number; // the blur's sigma in this field, in pixels
 }
 
-/** Gray levels 0..255: a linear map of the stretched pixels onto the ramp. */
-export function grayLevels(stretched: number[][]): Uint8ClampedArray {
+/** The brightest pixel outside the cosmic rays' cells. One of those pixels would
+ *  otherwise set white for the whole field and leave the stars and galaxies dark. */
+export function whiteLevel(stretched: number[][], objects: (string | null)[]): number {
+  const side = Math.sqrt(objects.length);
+  const px = stretched.length / side;
+  return Math.max(
+    ...stretched.flatMap((row, y) => row.filter((_, x) => objects[Math.floor(y / px) * side + Math.floor(x / px)] !== "cosmic ray")),
+  );
+}
+
+/** Gray levels 0..255: a linear map of the stretched pixels onto the ramp, from the
+ *  darkest pixel to `white`. Anything brighter is white too. */
+export function grayLevels(stretched: number[][], white: number): Uint8ClampedArray {
   const vals = stretched.flat();
   const lo = Math.min(...vals);
-  const hi = Math.max(...vals);
-  const span = hi - lo || 1;
+  const span = white - lo || 1;
   return Uint8ClampedArray.from(vals, (v) => (255 * (v - lo)) / span);
 }
 
-export function drawField(canvas: HTMLCanvasElement, pixels: number[][]): void {
+export function drawField(canvas: HTMLCanvasElement, pixels: number[][], objects: (string | null)[]): void {
   const rows = pixels.length;
   const cols = pixels[0].length;
   canvas.width = cols;
   canvas.height = rows;
   const ctx = canvas.getContext("2d")!;
   const img = ctx.createImageData(cols, rows);
-  const g = grayLevels(pixels);
+  const g = grayLevels(pixels, whiteLevel(pixels, objects));
   for (let i = 0; i < g.length; i++) {
     img.data[4 * i] = img.data[4 * i + 1] = img.data[4 * i + 2] = g[i];
     img.data[4 * i + 3] = 255;

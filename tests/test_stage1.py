@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import json
 from pathlib import Path
 
@@ -25,6 +26,16 @@ HANDOFF_TOL = 1e-5
 @pytest.fixture(scope="module")
 def audio_batch():
     return echoes.generate(40, np.random.default_rng([1000, 1]), payload=True)
+
+
+@pytest.mark.parametrize("name", ["echoes", "astro"])
+def test_the_vendored_generators_are_still_attentions(name):
+    """The same code but for the header, where the sibling repository is checked out."""
+    theirs = ROOT.parent / "attention" / "src" / "attention" / "domains" / f"{name}.py"
+    if not theirs.exists():
+        pytest.skip("no ../attention here to compare with")
+    code = [ast.parse(p.read_text()).body[1:] for p in (theirs, ROOT / "src" / "tokens" / "streams" / f"{name}.py")]
+    assert [ast.dump(n) for n in code[0]] == [ast.dump(n) for n in code[1]]
 
 
 def test_audio_handoff_reproduces_attentions_features(audio_batch):

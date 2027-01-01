@@ -137,7 +137,8 @@ each piece. Both end as $n \times d$.
 ### 2.3 Audio (continuous) — the echo clips from `../attention`
 
 - The generator is `../attention/src/attention/domains/echoes.py`, reused unchanged:
-  16 frames of 0.2 s at 8 kHz, notes in four timbres, each echoing later.
+  16 frames of 0.2 s at 8 kHz, notes in four timbres, each echoing later,
+  by the same delay within a clip.
 - "Tokenization" is **where to cut the waveform**: frame lengths of 0.1, 0.2 and 0.4 s,
   giving $n$ = 32, 16 and 8. There is no vocabulary: no two frames are identical.
 - The features per frame are the generic descriptors `../attention` already uses (pitch

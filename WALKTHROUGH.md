@@ -178,8 +178,9 @@ Press **▶ Play clip**, then click a frame in the waveform and press **▶ Play
 frame**.
 
 Now press **Label notes and echoes**. Each letter is one note: filled where it starts, dashed
-where its echo lands. Frame 10 holds two things at once, note F and the echo of note D. The
-cut does not know that. It puts both in one token.
+where its echo lands. Frame 10 holds two things at once, note F and the echo of note B. The
+cut does not know that. It puts both in one token. Every echo in this clip comes seven frames
+after its note, as if from one distant wall. Note F's would come after the clip ends.
 
 In **Image** they are patch sizes: 4×4 pixels (64 tokens), 8×8 (16), 16×16 (4). Click a
 patch in the image to select it. Then go to stream 2:
@@ -459,7 +460,10 @@ You know at once which ring is which. The table does not: `␣ring` is id 5 in b
 the same row, with the same neighbours, `␣oak`, `␣bark`, `␣pitch`, `␣punch`, `␣referee` and
 `␣boxer`. Trees and boxing are mixed, and none is closer than **0.700**, where soprano's
 nearest is at 0.999. One row has to serve every sense, so it settles between them. Letting
-the rest of the sentence decide is what attention is for, and that is the next tool.
+the rest of the sentence decide is what attention is for, and that is the next tool. Here it
+is, reading *ring* in a sentence much like stream 3's:
+<https://dkirkby.github.io/attention/#act1/text/e2/target9/attention>. Almost all the weight goes
+to *jeweler* and *diamond*, and the sense is money.
 
 ### Step 9: two roads to the same place
 

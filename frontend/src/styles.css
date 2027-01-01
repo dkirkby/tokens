@@ -217,7 +217,8 @@ a { color: inherit; }
 .frame-mark.is-selected rect { fill: var(--select-soft); fill-opacity: 1; stroke: var(--select); stroke-width: 2; }
 .frame-mark.is-selected line { stroke: none; }
 .event-rows { margin-top: 4px; display: grid; gap: 2px; }
-.event-rows[hidden], .object-grid[hidden] { display: none; }
+.event-rows.is-off { visibility: hidden; }
+.object-grid[hidden] { display: none; }
 .event-row { position: relative; height: 18px; }
 .event { position: absolute; top: 0; height: 18px; display: flex; justify-content: center; }
 .event-tag { min-width: 15px; font-size: 0.7rem; font-weight: 700; line-height: 16px; text-align: center; border-radius: 4px; border: 1px solid var(--x); }
