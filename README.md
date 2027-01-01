@@ -1,5 +1,9 @@
 # Tokens Explorer
 
+> **This repository has moved and is archived.** The Tokens Explorer now lives in
+> [dkirkby/transformer](https://github.com/dkirkby/transformer), and the live page is
+> <https://dkirkby.github.io/transformer/tokens/>. What follows is kept as written.
+
 An interactive explorer of **tokenization and vector embeddings** for UCI's *Neural
 Networks and Deep Learning* course (Unit 4). It comes before
 [`../attention`](../attention) in the course and ends where that tool begins: with a
